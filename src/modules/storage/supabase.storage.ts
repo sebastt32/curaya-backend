@@ -47,9 +47,13 @@ export class SupabaseStorage extends FileStorage {
     return key.split('/').map(encodeURIComponent).join('/');
   }
 
-  private async request(path: string, init: RequestInit & { headers: Record<string, string> }): Promise<Response> {
+  private async request(
+    path: string,
+    init: { method: string; headers: Record<string, string>; body: BodyInit },
+  ): Promise<Response> {
     const response = await this.fetchFn(`${this.baseUrl}${path}`, {
-      ...init,
+      method: init.method,
+      body: init.body,
       headers: { ...init.headers, Authorization: `Bearer ${this.serviceRoleKey}`, apikey: this.serviceRoleKey },
       signal: AbortSignal.timeout(15_000),
     });

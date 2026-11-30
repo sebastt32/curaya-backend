@@ -12,6 +12,8 @@ import { RolesGuard } from './modules/auth/guards/roles.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ProfessionalsModule } from './modules/professionals/professionals.module.js';
+import { ReviewsModule } from './modules/reviews/reviews.module.js';
+import { SearchModule } from './modules/search/search.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -36,6 +38,9 @@ import { SchemaValidationPipe } from './shared/validation/validation.pipe.js';
     CredentialsModule,
     ServicesModule,
     AvailabilityModule,
+    ReviewsModule,
+    // Registered after the /professionals/me routes so `me` is not taken as an :id.
+    SearchModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
