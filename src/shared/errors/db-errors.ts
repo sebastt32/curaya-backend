@@ -48,3 +48,9 @@ export function isExclusionViolation(error: unknown): boolean {
 export function isRecordNotFound(error: unknown): boolean {
   return collectCodes(error).has('P2025');
 }
+
+/** Deadlock (40P01) or serialization failure (40001); the transaction can be retried. */
+export function isRetryableTransactionError(error: unknown): boolean {
+  const codes = collectCodes(error);
+  return codes.has('40P01') || codes.has('40001') || codes.has('P2034');
+}

@@ -153,6 +153,21 @@ describe('BookingsService.create', () => {
     expect(scheduler.schedule).not.toHaveBeenCalled();
   });
 
+  it('retries after a deadlock: the retry then sees the overlap and fails with SLOT_TAKEN', async () => {
+    const { bookings, prisma } = setup();
+    const deadlock = Object.assign(new Error('deadlock detected'), { code: 'P2034', meta: { driverAdapterError: { cause: { originalCode: '40P01' } } } });
+    const overlap = Object.assign(new Error('x'), { meta: { driverAdapterError: { cause: { originalCode: '23P01' } } } });
+    prisma.booking.create.mockRejectedValueOnce(deadlock).mockRejectedValueOnce(overlap);
+    expect(await codeOf(bookings.create(client, { serviceId: 's1', startAt: START }))).toBe('SLOT_TAKEN');
+    expect(prisma.$transaction).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries after a deadlock and succeeds when the other transaction was the one rolled back', async () => {
+    const { bookings, prisma } = setup();
+    prisma.booking.create.mockRejectedValueOnce(Object.assign(new Error('deadlock'), { code: '40P01' }));
+    await expect(bookings.create(client, { serviceId: 's1', startAt: START })).resolves.toMatchObject({ id: 'b1' });
+  });
+
   it('requires an address for home visits', async () => {
     const { bookings, prisma } = setup();
     prisma.service.findFirst.mockResolvedValue({ ...service, modality: 'home_visit' });

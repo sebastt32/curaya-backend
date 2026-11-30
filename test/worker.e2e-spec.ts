@@ -60,7 +60,7 @@ describe.skipIf(!hasDb || !redisUrl)('F6 Reminders worker (e2e, PostgreSQL + Red
       });
     };
     const due = await make('scheduled', 0);
-    const cancelled = await make('cancelled', 2 * 3_600_000);
+    const cancelled = await make('cancelled', 0);
 
     await worker.get(ReminderSweeper).sweep();
 
