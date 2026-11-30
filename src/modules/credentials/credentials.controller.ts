@@ -63,7 +63,13 @@ export class CredentialsController {
   })
   @UseInterceptors(
     FileInterceptor('file', {
-      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+      // Cap text fields too, so a multipart body cannot carry many large fields.
+      limits: {
+        fileSize: MAX_UPLOAD_BYTES,
+        files: 1,
+        fields: 10,
+        fieldSize: 10_000,
+      },
     }),
   )
   upload(

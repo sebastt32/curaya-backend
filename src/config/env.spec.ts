@@ -72,4 +72,37 @@ describe('validateEnv', () => {
       }).STORAGE_DRIVER,
     ).toBe('supabase');
   });
+
+  it('rejects identical access and refresh secrets', () => {
+    expect(() =>
+      validateEnv({ ...base, JWT_REFRESH_SECRET: base.JWT_ACCESS_SECRET }),
+    ).toThrow(/JWT_REFRESH_SECRET/);
+  });
+
+  it('requires Supabase storage in production', () => {
+    expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(
+      /STORAGE_DRIVER/,
+    );
+  });
+
+  it('enables API docs by default except in production', () => {
+    const supabase = {
+      STORAGE_DRIVER: 'supabase',
+      SUPABASE_URL: 'https://x.supabase.co',
+      SUPABASE_SERVICE_ROLE_KEY: 'key',
+    };
+    expect(validateEnv(base).API_DOCS_ENABLED).toBe(true);
+    expect(
+      validateEnv({ ...base, ...supabase, NODE_ENV: 'production' })
+        .API_DOCS_ENABLED,
+    ).toBe(false);
+    expect(
+      validateEnv({
+        ...base,
+        ...supabase,
+        NODE_ENV: 'production',
+        API_DOCS_ENABLED: 'true',
+      }).API_DOCS_ENABLED,
+    ).toBe(true);
+  });
 });

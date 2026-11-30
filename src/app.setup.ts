@@ -20,6 +20,8 @@ export function configureApp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
 
+  if (!config.get('API_DOCS_ENABLED', { infer: true })) return;
+
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()

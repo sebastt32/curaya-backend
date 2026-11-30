@@ -70,3 +70,36 @@ describe('HTTP contract (e2e, no database)', () => {
     });
   });
 });
+
+describe('Auth rate limit shared across /auth endpoints (e2e, no database)', () => {
+  let t: TestApp;
+
+  beforeAll(async () => {
+    t = await createTestApp((builder) =>
+      builder
+        .overrideProvider(PrismaService)
+        .useValue({
+          ping: vi.fn(),
+          specialty: { upsert: vi.fn() },
+          serviceCategory: { upsert: vi.fn() },
+        })
+        .overrideProvider(getOptionsToken())
+        .useValue({ throttlers: [{ ttl: 60_000, limit: 2 }] }),
+    );
+  });
+
+  afterAll(async () => {
+    await t?.app.close();
+  });
+
+  it('counts login, register and refresh against one per-IP budget', async () => {
+    await t.http().post('/api/v1/auth/login').send({}).expect(400);
+    await t.http().post('/api/v1/auth/register').send({}).expect(400);
+    const res = await t
+      .http()
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: 'x' })
+      .expect(429);
+    expect(res.body.code).toBe('RATE_LIMITED');
+  });
+});

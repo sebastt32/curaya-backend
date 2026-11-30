@@ -50,8 +50,30 @@ const envSchema = z
     WHATSAPP_TEMPLATE_NAME: optionalString,
     WHATSAPP_TEMPLATE_LANGUAGE: z.string().default('es'),
     EXPO_ACCESS_TOKEN: optionalString,
+    /** Serve Swagger at /api/docs. Defaults to true outside production. */
+    API_DOCS_ENABLED: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((value) =>
+        value === undefined ? undefined : value === 'true',
+      ),
   })
   .superRefine((env, ctx) => {
+    if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['JWT_REFRESH_SECRET'],
+        message: 'JWT_REFRESH_SECRET must differ from JWT_ACCESS_SECRET',
+      });
+    }
+    // Credential files are sensitive: never keep them on an ephemeral local disk in production.
+    if (env.NODE_ENV === 'production' && env.STORAGE_DRIVER !== 'supabase') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STORAGE_DRIVER'],
+        message: 'STORAGE_DRIVER must be supabase in production',
+      });
+    }
     if (
       env.STORAGE_DRIVER === 'supabase' &&
       (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
@@ -63,7 +85,11 @@ const envSchema = z
           'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required when STORAGE_DRIVER=supabase',
       });
     }
-  });
+  })
+  .transform((env) => ({
+    ...env,
+    API_DOCS_ENABLED: env.API_DOCS_ENABLED ?? env.NODE_ENV !== 'production',
+  }));
 
 export type Env = z.infer<typeof envSchema>;
 

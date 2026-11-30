@@ -4,7 +4,6 @@ import {
   ApiTags,
   ApiTooManyRequestsResponse,
 } from '@nestjs/swagger';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   loginSchema,
   refreshSchema,
@@ -13,12 +12,13 @@ import {
   type RegisterInput,
 } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
+import { AuthThrottlerGuard } from './guards/auth-throttler.guard.js';
 import { ClientIp } from './decorators/current-user.decorator.js';
 import { Public } from './decorators/public.decorator.js';
 
 @ApiTags('auth')
 @Public()
-@UseGuards(ThrottlerGuard)
+@UseGuards(AuthThrottlerGuard)
 @ApiTooManyRequestsResponse({
   description: 'RATE_LIMITED (10 requests/minute per IP)',
 })

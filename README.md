@@ -30,7 +30,7 @@ stay `pending` and are enqueued by the worker's sweeper once Redis is available.
 | Area | Endpoints |
 |---|---|
 | Health | `GET /health`, `GET /health/ready` |
-| Auth (10 req/min per IP) | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh` |
+| Auth (10 req/min per IP, shared across all `/auth` endpoints) | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh` |
 | Me | `GET /me`, `PATCH /me`, `PUT /me/push-token` |
 | Catalog | `GET /specialties`, `GET /service-categories` |
 | Professional profile | `POST/GET/PATCH /professionals/me` |
@@ -51,11 +51,12 @@ Errors always have the shape `{ statusCode, code, message, details? }` (codes in
 |---|---|---|
 | `DATABASE_URL` | yes | PostgreSQL (Supabase pooled URL in production) |
 | `DIRECT_URL` | prod | Direct connection for migrations and seed |
-| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | yes | ≥ 32 chars each, different (access 15 min, refresh 30 days) |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | yes | ≥ 32 chars each, must differ (enforced at boot; access 15 min, refresh 30 days) |
+| `API_DOCS_ENABLED` | no | Serve Swagger at `/api/docs`; defaults to `true` except in production |
 | `CORS_ORIGINS` | no | Comma-separated allowed origins |
 | `AUTH_RATE_LIMIT_PER_MINUTE` | no | Default 10 |
 | `PUBLIC_BASE_URL` | no | Public API origin (local signed file URLs) |
-| `STORAGE_DRIVER` | no | `local` (default) or `supabase` |
+| `STORAGE_DRIVER` | prod | `local` (default) or `supabase`; must be `supabase` when `NODE_ENV=production` (API and worker) |
 | `STORAGE_LOCAL_DIR`, `FILE_URL_SECRET` | no | Local storage folder and optional HMAC secret |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_BUCKET` | with `supabase` | Private bucket (default `credentials`) |
 | `REDIS_URL` | worker; API optional | BullMQ (Upstash: `rediss://…`) |
