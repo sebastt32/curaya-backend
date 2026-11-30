@@ -24,6 +24,11 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://curaya:curaya@localhost:5432/curaya_test
+      # Test-only values; production secrets live in the Render dashboard.
+      JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdef0123
+      JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdef012
+      # DB-backed e2e suites must run (never skip) in CI.
+      E2E_REQUIRE_DB: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
