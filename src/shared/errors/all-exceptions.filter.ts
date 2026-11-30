@@ -21,7 +21,6 @@ const CODE_BY_STATUS: Record<number, ErrorCode> = {
   401: 'UNAUTHORIZED',
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
-  413: 'FILE_INVALID',
   429: 'RATE_LIMITED',
 };
 
@@ -38,6 +37,8 @@ export function toErrorBody(exception: unknown): ErrorBody {
   if (isRecordNotFound(exception)) return new AppError('NOT_FOUND').toBody();
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
+    // Multer's size limit: report it as the contract FILE_INVALID (400).
+    if (status === 413) return new AppError('FILE_INVALID').toBody();
     const code = CODE_BY_STATUS[status];
     if (code) {
       const base = new AppError(code).toBody();

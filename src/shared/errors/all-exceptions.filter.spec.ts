@@ -30,7 +30,7 @@ describe('toErrorBody', () => {
   it('maps Nest HTTP exceptions by status', () => {
     expect(toErrorBody(new NotFoundException())).toMatchObject({ statusCode: 404, code: 'NOT_FOUND' });
     expect(toErrorBody(new BadRequestException())).toMatchObject({ statusCode: 400, code: 'VALIDATION_ERROR' });
-    expect(toErrorBody(new PayloadTooLargeException())).toMatchObject({ statusCode: 413, code: 'FILE_INVALID' });
+    expect(toErrorBody(new PayloadTooLargeException())).toMatchObject({ statusCode: 400, code: 'FILE_INVALID' });
   });
 
   it('keeps 503 Service Unavailable (readiness) as INTERNAL_ERROR', () => {
