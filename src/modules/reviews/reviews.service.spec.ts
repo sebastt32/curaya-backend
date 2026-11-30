@@ -40,3 +40,53 @@ describe('ReviewsService.listForProfessional', () => {
     await expect(service.listForProfessional('x', { page: 1, pageSize: 20 })).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });
+
+describe('ReviewsService.create', () => {
+  const booking = { id: 'b1', clientId: 'c1', professionalId: 'p1', status: 'completed', review: null };
+  const client = { id: 'c1', role: 'client' as const };
+  const codeOf = (p: Promise<unknown>) => p.then(() => 'resolved', (e: { code: string }) => e.code);
+
+  it('creates the review for the owner of a completed booking and audits it', async () => {
+    const { service, prisma, audit } = setup();
+    prisma.booking.findUnique.mockResolvedValue(booking);
+    prisma.review.create.mockResolvedValue({
+      id: 'r1',
+      rating: 4,
+      comment: 'Muy bien',
+      createdAt: NOW,
+      booking: { client: { firstName: 'Carla' } },
+    });
+
+    const result = await service.create(client, 'b1', { rating: 4, comment: 'Muy bien' });
+
+    expect(prisma.review.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { bookingId: 'b1', professionalId: 'p1', rating: 4, comment: 'Muy bien' } }),
+    );
+    expect(result).toEqual({ id: 'r1', rating: 4, comment: 'Muy bien', clientFirstName: 'Carla', createdAt: NOW.toISOString() });
+    expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'review.create', entityId: 'r1', userId: 'c1' }));
+  });
+
+  it.each(['scheduled', 'confirmed', 'cancelled', 'no_show'])('fails with REVIEW_NOT_ALLOWED when the booking is %s', async (status) => {
+    const { service, prisma } = setup();
+    prisma.booking.findUnique.mockResolvedValue({ ...booking, status });
+    expect(await codeOf(service.create(client, 'b1', { rating: 5 }))).toBe('REVIEW_NOT_ALLOWED');
+    expect(prisma.review.create).not.toHaveBeenCalled();
+  });
+
+  it('fails with ALREADY_REVIEWED on a second attempt (also under a race)', async () => {
+    const { service, prisma } = setup();
+    prisma.booking.findUnique.mockResolvedValue({ ...booking, review: { id: 'r0' } });
+    expect(await codeOf(service.create(client, 'b1', { rating: 5 }))).toBe('ALREADY_REVIEWED');
+    prisma.booking.findUnique.mockResolvedValue(booking);
+    prisma.review.create.mockRejectedValue(Object.assign(new Error('dup'), { code: 'P2002' }));
+    expect(await codeOf(service.create(client, 'b1', { rating: 5 }))).toBe('ALREADY_REVIEWED');
+  });
+
+  it('forbids clients that do not own the booking and answers NOT_FOUND for unknown bookings', async () => {
+    const { service, prisma } = setup();
+    prisma.booking.findUnique.mockResolvedValue(booking);
+    expect(await codeOf(service.create({ id: 'other', role: 'client' }, 'b1', { rating: 5 }))).toBe('FORBIDDEN');
+    prisma.booking.findUnique.mockResolvedValue(null);
+    expect(await codeOf(service.create(client, 'b1', { rating: 5 }))).toBe('NOT_FOUND');
+  });
+});

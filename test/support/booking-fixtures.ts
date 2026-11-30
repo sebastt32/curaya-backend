@@ -39,8 +39,10 @@ export async function pastBooking(
   clientId: string,
   pro: { professionalId: string; serviceId: string },
   status: 'scheduled' | 'confirmed' | 'completed' = 'confirmed',
+  daysAgo = 1,
 ): Promise<string> {
-  const startAt = new Date(Date.now() - 3 * 60 * 60 * 1000);
+  // Distinct days per call avoid overlapping bookings of the same professional.
+  const startAt = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000);
   const booking = await t.prisma.booking.create({
     data: {
       clientId,
