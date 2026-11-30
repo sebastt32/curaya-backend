@@ -1,0 +1,274 @@
+// CuraYa marketplace — MVP data model.
+// Constraints Prisma cannot express (booking overlap exclusion, value checks)
+// live in the SQL of the initial migration.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  client
+  professional
+  admin
+}
+
+enum CredentialType {
+  degree
+  specialization
+  certificate
+  license
+}
+
+enum CredentialStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ServiceModality {
+  in_person
+  home_visit
+  telehealth
+}
+
+enum BookingStatus {
+  scheduled
+  confirmed
+  cancelled
+  completed
+  no_show
+}
+
+enum ReminderType {
+  h24
+  h2
+}
+
+enum ReminderStatus {
+  pending
+  sent
+  failed
+  skipped
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  email          String    @unique @db.VarChar(150)
+  passwordHash   String    @map("password_hash") @db.VarChar(255)
+  role           UserRole
+  firstName      String    @map("first_name") @db.VarChar(80)
+  lastName       String    @map("last_name") @db.VarChar(80)
+  phoneWhatsapp  String?   @map("phone_whatsapp") @db.VarChar(20)
+  whatsappOptIn  Boolean   @default(false) @map("whatsapp_opt_in")
+  dataConsentAt  DateTime  @map("data_consent_at") @db.Timestamptz
+  isActive       Boolean   @default(true) @map("is_active")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  professional        Professional?
+  bookings            Booking[]              @relation("ClientBookings")
+  reviewedCredentials Credential[]           @relation("CredentialReviewer")
+  statusChanges       BookingStatusHistory[]
+  auditLogs           AuditLog[]
+
+  @@map("users")
+}
+
+model Specialty {
+  id            Int            @id @default(autoincrement())
+  name          String         @unique @db.VarChar(80)
+  professionals Professional[]
+
+  @@map("specialties")
+}
+
+model Professional {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @unique @map("user_id") @db.Uuid
+  specialtyId   Int      @map("specialty_id")
+  licenseNumber String   @map("license_number") @db.VarChar(30)
+  bio           String?  @db.Text
+  city          String   @db.VarChar(80)
+  photoUrl      String?  @map("photo_url") @db.VarChar(500)
+  isVerified    Boolean  @default(false) @map("is_verified")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user         User                   @relation(fields: [userId], references: [id])
+  specialty    Specialty              @relation(fields: [specialtyId], references: [id])
+  credentials  Credential[]
+  services     Service[]
+  availability AvailabilitySchedule[]
+  bookings     Booking[]
+  reviews      Review[]
+
+  @@index([specialtyId, city])
+  @@map("professionals")
+}
+
+/// Studies and certificates. The file is private (admin only, signed URLs);
+/// the public profile shows only title, institution, year and status.
+model Credential {
+  id              String           @id @default(uuid()) @db.Uuid
+  professionalId  String           @map("professional_id") @db.Uuid
+  type            CredentialType
+  title           String           @db.VarChar(150)
+  institution     String           @db.VarChar(150)
+  issuedYear      Int              @map("issued_year") @db.SmallInt
+  filePath        String           @map("file_path") @db.VarChar(500)
+  status          CredentialStatus @default(pending)
+  reviewedById    String?          @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?        @map("reviewed_at") @db.Timestamptz
+  rejectionReason String?          @map("rejection_reason") @db.VarChar(255)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  professional Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  reviewedBy   User?        @relation("CredentialReviewer", fields: [reviewedById], references: [id])
+
+  @@index([professionalId])
+  @@index([status])
+  @@map("credentials")
+}
+
+model ServiceCategory {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(80)
+  slug     String    @unique @db.VarChar(80)
+  services Service[]
+
+  @@map("service_categories")
+}
+
+model Service {
+  id             String          @id @default(uuid()) @db.Uuid
+  professionalId String          @map("professional_id") @db.Uuid
+  categoryId     Int             @map("category_id")
+  title          String          @db.VarChar(120)
+  description    String          @db.Text
+  priceCop       Int             @map("price_cop")
+  durationMin    Int             @map("duration_min") @db.SmallInt
+  modality       ServiceModality
+  isActive       Boolean         @default(true) @map("is_active")
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  professional Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  category     ServiceCategory @relation(fields: [categoryId], references: [id])
+  bookings     Booking[]
+
+  @@index([categoryId, isActive])
+  @@index([professionalId])
+  @@map("services")
+}
+
+/// Weekly recurring availability of a professional.
+model AvailabilitySchedule {
+  id             Int      @id @default(autoincrement())
+  professionalId String   @map("professional_id") @db.Uuid
+  weekday        Int      @db.SmallInt
+  startTime      DateTime @map("start_time") @db.Time
+  endTime        DateTime @map("end_time") @db.Time
+
+  professional Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+
+  @@index([professionalId, weekday])
+  @@map("availability_schedules")
+}
+
+model Booking {
+  id             String        @id @default(uuid()) @db.Uuid
+  clientId       String        @map("client_id") @db.Uuid
+  professionalId String        @map("professional_id") @db.Uuid
+  serviceId      String        @map("service_id") @db.Uuid
+  startAt        DateTime      @map("start_at") @db.Timestamptz
+  endAt          DateTime      @map("end_at") @db.Timestamptz
+  status         BookingStatus @default(scheduled)
+  address        String?       @db.VarChar(255)
+  notes          String?       @db.VarChar(500)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  client        User                   @relation("ClientBookings", fields: [clientId], references: [id])
+  professional  Professional           @relation(fields: [professionalId], references: [id])
+  service       Service                @relation(fields: [serviceId], references: [id])
+  statusHistory BookingStatusHistory[]
+  reminders     Reminder[]
+  review        Review?
+
+  @@index([clientId, startAt])
+  @@index([professionalId, startAt])
+  @@map("bookings")
+}
+
+model BookingStatusHistory {
+  id          BigInt         @id @default(autoincrement())
+  bookingId   String         @map("booking_id") @db.Uuid
+  oldStatus   BookingStatus? @map("old_status")
+  newStatus   BookingStatus  @map("new_status")
+  changedById String         @map("changed_by") @db.Uuid
+  comment     String?        @db.VarChar(255)
+  changedAt   DateTime       @default(now()) @map("changed_at") @db.Timestamptz
+
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  changedBy User    @relation(fields: [changedById], references: [id])
+
+  @@index([bookingId])
+  @@map("booking_status_history")
+}
+
+model Reminder {
+  id                String         @id @default(uuid()) @db.Uuid
+  bookingId         String         @map("booking_id") @db.Uuid
+  type              ReminderType
+  scheduledFor      DateTime       @map("scheduled_for") @db.Timestamptz
+  status            ReminderStatus @default(pending)
+  attempts          Int            @default(0) @db.SmallInt
+  whatsappMessageId String?        @map("whatsapp_message_id") @db.VarChar(100)
+  sentAt            DateTime?      @map("sent_at") @db.Timestamptz
+  errorMessage      String?        @map("error_message") @db.Text
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId, type])
+  @@index([status, scheduledFor])
+  @@map("reminders")
+}
+
+/// One review per completed booking; professional_id is denormalized for ranking.
+model Review {
+  id             String   @id @default(uuid()) @db.Uuid
+  bookingId      String   @unique @map("booking_id") @db.Uuid
+  professionalId String   @map("professional_id") @db.Uuid
+  rating         Int      @db.SmallInt
+  comment        String?  @db.VarChar(500)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  booking      Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  professional Professional @relation(fields: [professionalId], references: [id])
+
+  @@index([professionalId])
+  @@map("reviews")
+}
+
+/// Access and change trail required by Ley 1581 de 2012.
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(50)
+  entity    String   @db.VarChar(50)
+  entityId  String?  @map("entity_id") @db.VarChar(50)
+  ipAddress String?  @map("ip_address") @db.Inet
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([entity, entityId])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
