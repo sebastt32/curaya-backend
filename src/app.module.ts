@@ -4,6 +4,7 @@ import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { validateEnv } from './config/env.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { AvailabilityModule } from './modules/availability/availability.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { CredentialsModule } from './modules/credentials/credentials.module.js';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
@@ -11,6 +12,7 @@ import { RolesGuard } from './modules/auth/guards/roles.guard.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ProfessionalsModule } from './modules/professionals/professionals.module.js';
+import { ServicesModule } from './modules/services/services.module.js';
 import { StorageModule } from './modules/storage/storage.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { AllExceptionsFilter } from './shared/errors/all-exceptions.filter.js';
@@ -32,6 +34,8 @@ import { SchemaValidationPipe } from './shared/validation/validation.pipe.js';
     CatalogModule,
     ProfessionalsModule,
     CredentialsModule,
+    ServicesModule,
+    AvailabilityModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
