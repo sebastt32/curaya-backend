@@ -185,14 +185,16 @@ export class CredentialsService {
       ip,
       metadata: { status: input.status },
     });
-    void this.notifier.notifyUser(professionalUserId, {
+    this.notifier
+      .notifyUser(professionalUserId, {
       title: input.status === 'approved' ? 'Credencial aprobada' : 'Credencial rechazada',
       body:
         input.status === 'approved'
           ? `Tu credencial "${credential.title}" fue verificada.`
           : `Tu credencial "${credential.title}" fue rechazada: ${credential.rejectionReason ?? ''}`.trim(),
-      data: { type: 'credential_reviewed', credentialId: credential.id, status: input.status },
-    });
+      data: { credentialId: credential.id },
+      })
+      .catch((error: unknown) => this.logger.warn(`Push notification failed: ${String(error)}`));
     return toCredentialDto(credential);
   }
 

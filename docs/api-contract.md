@@ -152,6 +152,9 @@ Allowed transitions:
   Without credentials (dev/test) the adapters log instead of sending.
 - Event notifications (push): credential reviewed → professional; booking created → professional;
   booking status changed → the other party.
+- Push `data` payload (the app routes on it): booking created / booking status changed →
+  `{ bookingId: string, url: '/bookings/<bookingId>' }`; credential reviewed → `{ credentialId: string }`.
+  Reminder pushes carry the same booking payload.
 - Worker runs as a separate process: `node dist/worker.js` (Render background worker).
 
 ## Phase F7 — Reviews

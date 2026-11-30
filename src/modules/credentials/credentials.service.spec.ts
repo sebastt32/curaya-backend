@@ -196,7 +196,7 @@ describe('CredentialsService admin', () => {
     expect(prisma.credential.count).toHaveBeenCalledWith({ where: { professionalId: 'p1', status: 'approved' } });
     expect(prisma.professional.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { isVerified: true }, select: { userId: true } });
     expect(audit.record).toHaveBeenCalledWith(expect.objectContaining({ action: 'credential.review', metadata: { status: 'approved' } }));
-    expect(notifier.notifyUser).toHaveBeenCalledWith('u1', expect.objectContaining({ title: expect.any(String) }));
+    expect(notifier.notifyUser).toHaveBeenCalledWith('u1', expect.objectContaining({ title: expect.any(String), data: { credentialId: 'c1' } }));
   });
 
   it('rejecting the last approved credential turns is_verified false', async () => {

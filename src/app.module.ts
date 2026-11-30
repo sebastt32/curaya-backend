@@ -5,6 +5,7 @@ import { validateEnv } from './config/env.js';
 import { AuditModule } from './modules/audit/audit.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AvailabilityModule } from './modules/availability/availability.module.js';
+import { BookingsModule } from './modules/bookings/bookings.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { CredentialsModule } from './modules/credentials/credentials.module.js';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
@@ -38,6 +39,7 @@ import { SchemaValidationPipe } from './shared/validation/validation.pipe.js';
     CredentialsModule,
     ServicesModule,
     AvailabilityModule,
+    BookingsModule,
     ReviewsModule,
     // Registered after the /professionals/me routes so `me` is not taken as an :id.
     SearchModule,
