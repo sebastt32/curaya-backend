@@ -61,3 +61,21 @@ export function addDays(date: string, days: number): string {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
+
+const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const MONTHS = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+/** Human Spanish date-time in Bogota, e.g. "lunes 7 de diciembre, 8:00 a. m.". */
+export function formatBogota(instant: Date): string {
+  const date = bogotaDateOf(instant);
+  const [, m, d] = date.split('-').map(Number);
+  const local = new Date(instant.getTime() + OFFSET_MS);
+  const hours = local.getUTCHours();
+  const minutes = String(local.getUTCMinutes()).padStart(2, '0');
+  const h12 = hours % 12 === 0 ? 12 : hours % 12;
+  const suffix = hours < 12 ? 'a. m.' : 'p. m.';
+  return `${WEEKDAYS[isoWeekday(date) - 1]} ${d} de ${MONTHS[m - 1]}, ${h12}:${minutes} ${suffix}`;
+}

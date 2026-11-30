@@ -10,6 +10,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
 import { AvailabilityService } from '../availability/availability.service.js';
 import { EventNotifier, PushMessage } from '../notifications/event-notifier.port.js';
+import { bookingPushData } from '../notifications/push-data.js';
 import { ReminderScheduler } from '../notifications/reminder-scheduler.port.js';
 import { ProfessionalProfileService } from '../professionals/professional-profile.service.js';
 import { canTransition } from './booking-transitions.js';
@@ -22,11 +23,6 @@ import type {
 } from './bookings.schemas.js';
 import { planReminders } from './reminder-plan.js';
 import { computeSlots } from './slots.js';
-
-/** Push `data` the app routes on (docs/api-contract.md › F6). */
-export function bookingPushData(bookingId: string): Record<string, string> {
-  return { bookingId, url: `/bookings/${bookingId}` };
-}
 
 const STATUS_LABEL: Record<BookingStatus, string> = {
   scheduled: 'agendada',

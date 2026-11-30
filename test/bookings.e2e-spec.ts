@@ -82,7 +82,7 @@ describe.skipIf(!hasDb)('F5 Bookings (e2e, real database)', () => {
         t.http().post('/api/v1/bookings').set(bearer(c.accessToken)).send({ serviceId: pro.serviceId, startAt: slot.startAt }),
       ),
     );
-    expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(responses.map((r) => r.status).sort((x, y) => x - y)).toEqual([201, 409]);
     const conflict = responses.find((r) => r.status === 409)!;
     expect(conflict.body).toMatchObject({ statusCode: 409, code: 'SLOT_TAKEN' });
     expect(await t.prisma.booking.count({ where: { professionalId: pro.professionalId } })).toBe(1);

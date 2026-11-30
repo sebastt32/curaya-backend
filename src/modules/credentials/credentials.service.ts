@@ -6,6 +6,7 @@ import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { Clock } from '../../shared/time/clock.js';
 import { AuditService } from '../audit/audit.service.js';
 import { EventNotifier } from '../notifications/event-notifier.port.js';
+import { credentialPushData } from '../notifications/push-data.js';
 import { ProfessionalProfileService } from '../professionals/professional-profile.service.js';
 import { detectFileType, MAX_UPLOAD_BYTES } from '../storage/file-type.js';
 import { FileStorage } from '../storage/file-storage.port.js';
@@ -192,7 +193,7 @@ export class CredentialsService {
         input.status === 'approved'
           ? `Tu credencial "${credential.title}" fue verificada.`
           : `Tu credencial "${credential.title}" fue rechazada: ${credential.rejectionReason ?? ''}`.trim(),
-      data: { credentialId: credential.id },
+      data: credentialPushData(credential.id),
       })
       .catch((error: unknown) => this.logger.warn(`Push notification failed: ${String(error)}`));
     return toCredentialDto(credential);

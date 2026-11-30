@@ -32,7 +32,7 @@ import { SchemaValidationPipe } from './shared/validation/validation.pipe.js';
     HealthModule,
     AuthModule,
     UsersModule,
-    NotificationsModule,
+    NotificationsModule.forApi(),
     StorageModule,
     CatalogModule,
     ProfessionalsModule,

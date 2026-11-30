@@ -22,6 +22,15 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     env:
       DATABASE_URL: postgresql://curaya:curaya@localhost:5432/curaya_test
       # Test-only values; production secrets live in the Render dashboard.
@@ -29,6 +38,9 @@ jobs:
       JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdef012
       # DB-backed e2e suites must run (never skip) in CI.
       E2E_REQUIRE_DB: 'true'
+      # The worker e2e suite runs against this Redis; the API suites keep the queue disabled.
+      E2E_REDIS_URL: redis://localhost:6379
+      E2E_REQUIRE_REDIS: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
