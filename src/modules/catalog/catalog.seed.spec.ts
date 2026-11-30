@@ -1,4 +1,9 @@
-import { CATEGORIES, seedAdmin, seedCatalog, SPECIALTIES } from './catalog.seed.js';
+import {
+  CATEGORIES,
+  seedAdmin,
+  seedCatalog,
+  SPECIALTIES,
+} from './catalog.seed.js';
 
 function prismaMock() {
   return {
@@ -37,23 +42,46 @@ describe('seedAdmin', () => {
   const hasher = { hash: vi.fn().mockResolvedValue('hashed') };
 
   it('skips without ADMIN_EMAIL / ADMIN_PASSWORD', async () => {
-    await expect(seedAdmin(prismaMock() as any, undefined, 'x', hasher as any)).resolves.toBe('skipped');
+    await expect(
+      seedAdmin(prismaMock() as any, undefined, 'x', hasher as any),
+    ).resolves.toBe('skipped');
   });
 
   it('creates the admin with a hashed password', async () => {
     const prisma = prismaMock();
     prisma.user.findUnique.mockResolvedValue(null);
-    await expect(seedAdmin(prisma as any, ' Admin@CuraYa.co ', 'supersecret123', hasher as any)).resolves.toBe('created');
+    await expect(
+      seedAdmin(
+        prisma as any,
+        ' Admin@CuraYa.co ',
+        'supersecret123',
+        hasher as any,
+      ),
+    ).resolves.toBe('created');
     expect(prisma.user.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ email: 'admin@curaya.co', passwordHash: 'hashed', role: 'admin' }),
+      data: expect.objectContaining({
+        email: 'admin@curaya.co',
+        passwordHash: 'hashed',
+        role: 'admin',
+      }),
     });
   });
 
   it('is idempotent and never resets an existing password', async () => {
     const prisma = prismaMock();
     prisma.user.findUnique.mockResolvedValue({ id: 'a1' });
-    await expect(seedAdmin(prisma as any, 'admin@curaya.co', 'otherpassword1', hasher as any)).resolves.toBe('exists');
+    await expect(
+      seedAdmin(
+        prisma as any,
+        'admin@curaya.co',
+        'otherpassword1',
+        hasher as any,
+      ),
+    ).resolves.toBe('exists');
     expect(prisma.user.create).not.toHaveBeenCalled();
-    expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 'a1' }, data: { role: 'admin', isActive: true } });
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'a1' },
+      data: { role: 'admin', isActive: true },
+    });
   });
 });

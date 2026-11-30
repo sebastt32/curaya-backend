@@ -10,7 +10,11 @@ export const LEAD_TIME_MINUTES = 60;
 export const MAX_DAYS_AHEAD = 60;
 
 export type Interval = { startAt: Date; endAt: Date };
-export type WeeklyBlock = { weekday: number; startTime: string; endTime: string };
+export type WeeklyBlock = {
+  weekday: number;
+  startTime: string;
+  endTime: string;
+};
 
 export type SlotInput = {
   /** Bogota calendar date "YYYY-MM-DD". */
@@ -27,7 +31,13 @@ export type SlotInput = {
  * duration inside the availability blocks of that weekday, at least one hour
  * ahead, at most 60 days ahead, and not overlapping busy intervals.
  */
-export function computeSlots({ date, blocks, durationMin, now, busy }: SlotInput): Interval[] {
+export function computeSlots({
+  date,
+  blocks,
+  durationMin,
+  now,
+  busy,
+}: SlotInput): Interval[] {
   const today = bogotaDateOf(now);
   if (date < today || date > addDays(today, MAX_DAYS_AHEAD)) return [];
 
@@ -40,7 +50,11 @@ export function computeSlots({ date, blocks, durationMin, now, busy }: SlotInput
 
   for (const block of dayBlocks) {
     const end = timeToMinutes(block.endTime);
-    for (let start = timeToMinutes(block.startTime); start + durationMin <= end; start += durationMin) {
+    for (
+      let start = timeToMinutes(block.startTime);
+      start + durationMin <= end;
+      start += durationMin
+    ) {
       const startAt = bogotaToUtc(date, start);
       const endAt = bogotaToUtc(date, start + durationMin);
       if (startAt.getTime() < earliest) continue;

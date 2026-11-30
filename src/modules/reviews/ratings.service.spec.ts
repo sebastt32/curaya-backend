@@ -16,12 +16,28 @@ describe('RatingsService', () => {
   it('aggregates per professional and defaults to no rating', async () => {
     const prisma = {
       review: {
-        groupBy: vi.fn().mockResolvedValue([{ professionalId: 'p1', _avg: { rating: 4.5 }, _count: { _all: 2 } }]),
+        groupBy: vi
+          .fn()
+          .mockResolvedValue([
+            {
+              professionalId: 'p1',
+              _avg: { rating: 4.5 },
+              _count: { _all: 2 },
+            },
+          ]),
       },
     };
-    const ratings = await new RatingsService(prisma as any).forProfessionals(['p1', 'p2', 'p1']);
+    const ratings = await new RatingsService(prisma as any).forProfessionals([
+      'p1',
+      'p2',
+      'p1',
+    ]);
     expect(ratings.get('p1')).toEqual({ average: 4.5, count: 2 });
     expect(ratings.get('p2')).toEqual({ average: null, count: 0 });
-    expect(prisma.review.groupBy).toHaveBeenCalledWith(expect.objectContaining({ where: { professionalId: { in: ['p1', 'p2'] } } }));
+    expect(prisma.review.groupBy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { professionalId: { in: ['p1', 'p2'] } },
+      }),
+    );
   });
 });

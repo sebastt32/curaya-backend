@@ -39,7 +39,8 @@ export const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   SLOT_UNAVAILABLE: 'El horario elegido no está disponible',
   BOOKING_TRANSITION_INVALID: 'No es posible cambiar la reserva a ese estado',
   REVIEW_NOT_ALLOWED: 'Solo puedes calificar reservas completadas',
-  CREDENTIAL_NOT_EDITABLE: 'Solo puedes eliminar credenciales pendientes o rechazadas',
+  CREDENTIAL_NOT_EDITABLE:
+    'Solo puedes eliminar credenciales pendientes o rechazadas',
   RATE_LIMITED: 'Demasiadas solicitudes. Intenta de nuevo en un minuto',
   INTERNAL_ERROR: 'Ocurrió un error inesperado',
 };

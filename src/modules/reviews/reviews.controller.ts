@@ -1,12 +1,21 @@
 import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { paginationSchema, type Pagination } from '../../shared/http/pagination.js';
+import {
+  paginationSchema,
+  type Pagination,
+} from '../../shared/http/pagination.js';
 import { uuidSchema } from '../../shared/http/schemas.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { ClientIp, CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  ClientIp,
+  CurrentUser,
+} from '../auth/decorators/current-user.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { createReviewSchema, type CreateReviewInput } from './reviews.schemas.js';
+import {
+  createReviewSchema,
+  type CreateReviewInput,
+} from './reviews.schemas.js';
 import { ReviewsService } from './reviews.service.js';
 
 @ApiTags('reviews')

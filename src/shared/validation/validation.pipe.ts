@@ -14,7 +14,9 @@ function pathOf(issue: StandardSchemaV1.Issue, fallback: string): string {
   if (!issue.path?.length) return fallback;
   return issue.path
     .map((segment) =>
-      typeof segment === 'object' && segment !== null ? String(segment.key) : String(segment),
+      typeof segment === 'object' && segment !== null
+        ? String(segment.key)
+        : String(segment),
     )
     .join('.');
 }
@@ -29,7 +31,9 @@ export function validationError(
     const path = pathOf(issue, fallbackPath);
     fields[path] ??= issue.message;
   }
-  return new AppError('VALIDATION_ERROR', 'Los datos enviados no son válidos', { fields });
+  return new AppError('VALIDATION_ERROR', 'Los datos enviados no son válidos', {
+    fields,
+  });
 }
 
 /**
@@ -39,19 +43,31 @@ export function validationError(
  */
 @Injectable()
 export class SchemaValidationPipe extends StandardSchemaValidationPipe {
-  override async transform<T = unknown>(value: T, metadata: ArgumentMetadata): Promise<T> {
+  override async transform<T = unknown>(
+    value: T,
+    metadata: ArgumentMetadata,
+  ): Promise<T> {
     const schema = metadata.schema;
     if (!schema || !this.toValidate(metadata)) return value;
     if (value && typeof value === 'object') this.stripProtoKeys(value);
     const result = await this.validate<T>(value, schema);
-    if (result.issues) throw validationError(result.issues, metadata.data ?? metadata.type);
+    if (result.issues)
+      throw validationError(result.issues, metadata.data ?? metadata.type);
     return result.value;
   }
 }
 
 /** Parses a value with a zod schema, throwing the contract VALIDATION_ERROR. */
-export function parseOrThrow<S extends z.ZodType>(schema: S, value: unknown, fallbackPath?: string): z.output<S> {
+export function parseOrThrow<S extends z.ZodType>(
+  schema: S,
+  value: unknown,
+  fallbackPath?: string,
+): z.output<S> {
   const result = schema.safeParse(value);
-  if (!result.success) throw validationError(result.error.issues as StandardSchemaV1.Issue[], fallbackPath);
+  if (!result.success)
+    throw validationError(
+      result.error.issues as StandardSchemaV1.Issue[],
+      fallbackPath,
+    );
   return result.data;
 }

@@ -13,7 +13,8 @@ export class SearchController {
 
   @Get('services')
   @ApiOperation({
-    summary: 'Search active services (relevance: verified first, then text match, then rating)',
+    summary:
+      'Search active services (relevance: verified first, then text match, then rating)',
   })
   list(@Query({ schema: searchQuerySchema }) query: SearchQuery) {
     return this.search.search(query);
@@ -26,7 +27,10 @@ export class SearchController {
   }
 
   @Get('professionals/:id')
-  @ApiOperation({ summary: 'Public professional profile with approved credentials and active services' })
+  @ApiOperation({
+    summary:
+      'Public professional profile with approved credentials and active services',
+  })
   getProfessional(@Param('id', { schema: uuidSchema }) id: string) {
     return this.search.getProfessional(id);
   }

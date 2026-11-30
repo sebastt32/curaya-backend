@@ -25,13 +25,17 @@ export class SupabaseStorage extends FileStorage {
   }
 
   async signedUrl(key: string, expiresInSeconds: number): Promise<string> {
-    const response = await this.request(`/object/sign/${this.bucket}/${this.encodeKey(key)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ expiresIn: expiresInSeconds }),
-    });
+    const response = await this.request(
+      `/object/sign/${this.bucket}/${this.encodeKey(key)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ expiresIn: expiresInSeconds }),
+      },
+    );
     const { signedURL } = (await response.json()) as { signedURL?: string };
-    if (!signedURL) throw new Error('Supabase Storage did not return a signed URL');
+    if (!signedURL)
+      throw new Error('Supabase Storage did not return a signed URL');
     return `${this.baseUrl}${signedURL}`;
   }
 
@@ -54,11 +58,17 @@ export class SupabaseStorage extends FileStorage {
     const response = await this.fetchFn(`${this.baseUrl}${path}`, {
       method: init.method,
       body: init.body,
-      headers: { ...init.headers, Authorization: `Bearer ${this.serviceRoleKey}`, apikey: this.serviceRoleKey },
+      headers: {
+        ...init.headers,
+        Authorization: `Bearer ${this.serviceRoleKey}`,
+        apikey: this.serviceRoleKey,
+      },
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
-      throw new Error(`Supabase Storage request failed with status ${response.status}`);
+      throw new Error(
+        `Supabase Storage request failed with status ${response.status}`,
+      );
     }
     return response;
   }

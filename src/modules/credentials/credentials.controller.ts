@@ -10,14 +10,30 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiBearerAuth, ApiBody, ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiBody,
+  ApiConsumes,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { uuidSchema } from '../../shared/http/schemas.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { ClientIp, CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  ClientIp,
+  CurrentUser,
+} from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { MAX_UPLOAD_BYTES } from '../storage/file-type.js';
-import { CREDENTIAL_TYPES, uploadCredentialSchema, type UploadCredentialInput } from './credentials.schemas.js';
-import { CredentialsService, type UploadedFile as UploadedFileBuffer } from './credentials.service.js';
+import {
+  CREDENTIAL_TYPES,
+  uploadCredentialSchema,
+  type UploadCredentialInput,
+} from './credentials.schemas.js';
+import {
+  CredentialsService,
+  type UploadedFile as UploadedFileBuffer,
+} from './credentials.service.js';
 
 @ApiTags('professional credentials')
 @ApiBearerAuth()
@@ -27,7 +43,10 @@ export class CredentialsController {
   constructor(private readonly credentials: CredentialsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Upload a study or certificate (PDF/JPEG/PNG ≤ 5 MB) for verification' })
+  @ApiOperation({
+    summary:
+      'Upload a study or certificate (PDF/JPEG/PNG ≤ 5 MB) for verification',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -42,7 +61,11 @@ export class CredentialsController {
       },
     },
   })
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 } }))
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+    }),
+  )
   upload(
     @CurrentUser() user: AuthUser,
     @Body({ schema: uploadCredentialSchema }) body: UploadCredentialInput,

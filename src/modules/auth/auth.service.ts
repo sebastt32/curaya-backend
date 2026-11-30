@@ -4,12 +4,20 @@ import { isUniqueViolation } from '../../shared/errors/db-errors.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { Clock } from '../../shared/time/clock.js';
 import { AuditService } from '../audit/audit.service.js';
-import { toUserDto, UserDto, userWithProfessional } from '../users/user.presenter.js';
+import {
+  toUserDto,
+  UserDto,
+  userWithProfessional,
+} from '../users/user.presenter.js';
 import type { LoginInput, RegisterInput } from './auth.schemas.js';
 import { PasswordHasher } from './password-hasher.js';
 import { TokenService } from './token.service.js';
 
-export type AuthResponse = { accessToken: string; refreshToken: string; user: UserDto };
+export type AuthResponse = {
+  accessToken: string;
+  refreshToken: string;
+  user: UserDto;
+};
 
 // Verified against when the email is unknown so response time does not reveal accounts.
 const DUMMY_HASH =
@@ -62,7 +70,10 @@ export class AuthService {
       where: { email: input.email },
       include: userWithProfessional,
     });
-    const passwordOk = await this.hasher.verify(user?.passwordHash ?? DUMMY_HASH, input.password);
+    const passwordOk = await this.hasher.verify(
+      user?.passwordHash ?? DUMMY_HASH,
+      input.password,
+    );
     if (!user || !passwordOk || !user.isActive) {
       await this.audit.record({
         action: 'auth.login_failure',
@@ -70,7 +81,13 @@ export class AuthService {
         entityId: user?.id ?? null,
         userId: user?.id ?? null,
         ip,
-        metadata: { reason: !user ? 'unknown_email' : !passwordOk ? 'wrong_password' : 'inactive' },
+        metadata: {
+          reason: !user
+            ? 'unknown_email'
+            : !passwordOk
+              ? 'wrong_password'
+              : 'inactive',
+        },
       });
       throw new AppError('INVALID_CREDENTIALS');
     }
@@ -90,11 +107,14 @@ export class AuthService {
       where: { id: userId },
       include: userWithProfessional,
     });
-    if (!user || !user.isActive) throw new AppError('UNAUTHORIZED', 'Tu sesión expiró o no es válida');
+    if (!user || !user.isActive)
+      throw new AppError('UNAUTHORIZED', 'Tu sesión expiró o no es válida');
     return this.respond(user);
   }
 
-  private async respond(user: Parameters<typeof toUserDto>[0]): Promise<AuthResponse> {
+  private async respond(
+    user: Parameters<typeof toUserDto>[0],
+  ): Promise<AuthResponse> {
     const tokens = await this.tokens.issue({ id: user.id, role: user.role });
     return { ...tokens, user: toUserDto(user) };
   }

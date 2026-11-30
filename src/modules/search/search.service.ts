@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { AppError } from '../../shared/errors/app-error.js';
 import { Page, toPage } from '../../shared/http/pagination.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
-import { PublicCredentialDto, toPublicCredentialDto } from '../credentials/credential.presenter.js';
+import {
+  PublicCredentialDto,
+  toPublicCredentialDto,
+} from '../credentials/credential.presenter.js';
 import {
   ProfessionalSummaryDto,
   summaryInclude,
@@ -13,7 +16,11 @@ import { RatingsService } from '../reviews/ratings.service.js';
 import { ServiceDto, toServiceDto } from '../services/service.presenter.js';
 import { buildSearchQuery, SearchRow } from './search-query.js';
 import type { SearchQuery } from './search.schemas.js';
-import { listItemInclude, ServiceListItemDto, toListItemDto } from './service-list-item.presenter.js';
+import {
+  listItemInclude,
+  ServiceListItemDto,
+  toListItemDto,
+} from './service-list-item.presenter.js';
 
 export type PublicProfessionalDto = ProfessionalSummaryDto & {
   bio: string | null;
@@ -45,7 +52,9 @@ export class SearchService {
     const byId = new Map(services.map((s) => [s.id, s]));
     const items = rows.flatMap((row) => {
       const service = byId.get(row.id);
-      return service ? [toListItemDto(service, toRating(row.rating_avg, row.rating_count))] : [];
+      return service
+        ? [toListItemDto(service, toRating(row.rating_avg, row.rating_count))]
+        : [];
     });
     return toPage(items, Number(total), query);
   }
@@ -56,7 +65,10 @@ export class SearchService {
       include: listItemInclude,
     });
     if (!service) throw new AppError('NOT_FOUND', 'Servicio no encontrado');
-    return toListItemDto(service, await this.ratings.forProfessional(service.professional.id));
+    return toListItemDto(
+      service,
+      await this.ratings.forProfessional(service.professional.id),
+    );
   }
 
   async getProfessional(id: string): Promise<PublicProfessionalDto> {
@@ -64,11 +76,15 @@ export class SearchService {
       where: { id, user: { isActive: true } },
       include: {
         ...summaryInclude,
-        credentials: { where: { status: 'approved' }, orderBy: { issuedYear: 'desc' } },
+        credentials: {
+          where: { status: 'approved' },
+          orderBy: { issuedYear: 'desc' },
+        },
         services: { where: { isActive: true }, orderBy: { createdAt: 'desc' } },
       },
     });
-    if (!professional) throw new AppError('NOT_FOUND', 'Profesional no encontrado');
+    if (!professional)
+      throw new AppError('NOT_FOUND', 'Profesional no encontrado');
     const rating = await this.ratings.forProfessional(professional.id);
     return {
       ...toSummaryDto(professional, rating),

@@ -9,4 +9,6 @@ export const updateMeSchema = z.object({
 });
 export type UpdateMeInput = z.infer<typeof updateMeSchema>;
 
-export const pushTokenSchema = z.object({ token: z.string().trim().min(1).max(255) });
+export const pushTokenSchema = z.object({
+  token: z.string().trim().min(1).max(255),
+});

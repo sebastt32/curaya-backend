@@ -6,7 +6,10 @@ export class CatalogService {
   constructor(private readonly prisma: PrismaService) {}
 
   specialties(): Promise<{ id: number; name: string }[]> {
-    return this.prisma.specialty.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } });
+    return this.prisma.specialty.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
   }
 
   categories(): Promise<{ id: number; name: string; slug: string }[]> {

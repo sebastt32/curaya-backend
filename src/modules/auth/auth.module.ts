@@ -17,12 +17,21 @@ import { TokenService } from './token.service.js';
     ThrottlerModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => [
-        { ttl: 60_000, limit: config.get('AUTH_RATE_LIMIT_PER_MINUTE', { infer: true }) },
+        {
+          ttl: 60_000,
+          limit: config.get('AUTH_RATE_LIMIT_PER_MINUTE', { infer: true }),
+        },
       ],
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokenService, PasswordHasher, JwtAuthGuard, RolesGuard],
+  providers: [
+    AuthService,
+    TokenService,
+    PasswordHasher,
+    JwtAuthGuard,
+    RolesGuard,
+  ],
   exports: [TokenService, PasswordHasher, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}

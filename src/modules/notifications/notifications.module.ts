@@ -25,7 +25,8 @@ const adapterProviders: Provider[] = [
     // Expo needs no credentials, but outside production pushes are only sent with an access token.
     useFactory: (config: ConfigService<Env, true>) =>
       new ExpoPushSender(
-        config.get('NODE_ENV', { infer: true }) === 'production' || !!config.get('EXPO_ACCESS_TOKEN', { infer: true }),
+        config.get('NODE_ENV', { infer: true }) === 'production' ||
+          !!config.get('EXPO_ACCESS_TOKEN', { infer: true }),
         config.get('EXPO_ACCESS_TOKEN', { infer: true }),
       ),
   },
@@ -50,7 +51,8 @@ function redisUrl(): string | undefined {
 const bullMqSchedulerProvider: Provider = {
   provide: BullMqReminderScheduler,
   inject: [getQueueToken(REMINDERS_QUEUE), Clock],
-  useFactory: (queue: Queue, clock: Clock) => new BullMqReminderScheduler(queue, () => clock.now()),
+  useFactory: (queue: Queue, clock: Clock) =>
+    new BullMqReminderScheduler(queue, () => clock.now()),
 };
 
 /**
@@ -64,11 +66,16 @@ export class NotificationsModule {
   static forApi(): DynamicModule {
     const url = redisUrl();
     if (!url) {
-      new Logger('NotificationsModule').warn('REDIS_URL is not set: reminders queue disabled');
+      new Logger('NotificationsModule').warn(
+        'REDIS_URL is not set: reminders queue disabled',
+      );
       return {
         module: NotificationsModule,
         global: true,
-        providers: [...adapterProviders, { provide: ReminderScheduler, useClass: DisabledReminderScheduler }],
+        providers: [
+          ...adapterProviders,
+          { provide: ReminderScheduler, useClass: DisabledReminderScheduler },
+        ],
         exports: [EventNotifier, ReminderScheduler],
       };
     }

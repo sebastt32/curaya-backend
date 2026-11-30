@@ -11,7 +11,13 @@ describe('planReminders', () => {
   });
 
   it('skips reminders whose time already passed', () => {
-    expect(planReminders(startAt, new Date('2026-12-10T05:00:00Z')).map((r) => r.type)).toEqual(['h2']);
-    expect(planReminders(startAt, new Date('2026-12-10T14:00:00Z'))).toEqual([]);
+    expect(
+      planReminders(startAt, new Date('2026-12-10T05:00:00Z')).map(
+        (r) => r.type,
+      ),
+    ).toEqual(['h2']);
+    expect(planReminders(startAt, new Date('2026-12-10T14:00:00Z'))).toEqual(
+      [],
+    );
   });
 });

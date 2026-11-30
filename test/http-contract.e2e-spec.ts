@@ -26,11 +26,19 @@ describe('HTTP contract (e2e, no database)', () => {
 
   it('returns NOT_FOUND in the contract shape for unknown routes', async () => {
     const res = await t.http().get('/api/v1/nope').expect(404);
-    expect(res.body).toMatchObject({ statusCode: 404, code: 'NOT_FOUND', message: expect.any(String) });
+    expect(res.body).toMatchObject({
+      statusCode: 404,
+      code: 'NOT_FOUND',
+      message: expect.any(String),
+    });
   });
 
   it('returns VALIDATION_ERROR with details.fields for an invalid body', async () => {
-    const res = await t.http().post('/api/v1/auth/login').send({ email: '' }).expect(400);
+    const res = await t
+      .http()
+      .post('/api/v1/auth/login')
+      .send({ email: '' })
+      .expect(400);
     expect(res.body.code).toBe('VALIDATION_ERROR');
     expect(res.body.details.fields).toHaveProperty('password');
   });
@@ -46,7 +54,8 @@ describe('HTTP contract (e2e, no database)', () => {
   });
 
   it('rate limits auth endpoints with 429 RATE_LIMITED', async () => {
-    const send = () => t.http().post('/api/v1/auth/refresh').send({ refreshToken: 'x' });
+    const send = () =>
+      t.http().post('/api/v1/auth/refresh').send({ refreshToken: 'x' });
     const statuses: number[] = [];
     let last;
     for (let i = 0; i < 4; i++) {
@@ -55,6 +64,9 @@ describe('HTTP contract (e2e, no database)', () => {
     }
     expect(statuses).toContain(429);
     const limited = await send();
-    expect(limited.body).toMatchObject({ statusCode: 429, code: 'RATE_LIMITED' });
+    expect(limited.body).toMatchObject({
+      statusCode: 429,
+      code: 'RATE_LIMITED',
+    });
   });
 });

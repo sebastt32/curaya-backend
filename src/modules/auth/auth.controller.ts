@@ -1,5 +1,9 @@
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiTags, ApiTooManyRequestsResponse } from '@nestjs/swagger';
+import {
+  ApiOperation,
+  ApiTags,
+  ApiTooManyRequestsResponse,
+} from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import {
   loginSchema,
@@ -15,21 +19,31 @@ import { Public } from './decorators/public.decorator.js';
 @ApiTags('auth')
 @Public()
 @UseGuards(ThrottlerGuard)
-@ApiTooManyRequestsResponse({ description: 'RATE_LIMITED (10 requests/minute per IP)' })
+@ApiTooManyRequestsResponse({
+  description: 'RATE_LIMITED (10 requests/minute per IP)',
+})
 @Controller('auth')
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Post('register')
-  @ApiOperation({ summary: 'Register a client or professional (requires dataConsent=true)' })
-  register(@Body({ schema: registerSchema }) body: RegisterInput, @ClientIp() ip?: string) {
+  @ApiOperation({
+    summary: 'Register a client or professional (requires dataConsent=true)',
+  })
+  register(
+    @Body({ schema: registerSchema }) body: RegisterInput,
+    @ClientIp() ip?: string,
+  ) {
     return this.auth.register(body, ip);
   }
 
   @Post('login')
   @HttpCode(200)
   @ApiOperation({ summary: 'Log in with email and password' })
-  login(@Body({ schema: loginSchema }) body: LoginInput, @ClientIp() ip?: string) {
+  login(
+    @Body({ schema: loginSchema }) body: LoginInput,
+    @ClientIp() ip?: string,
+  ) {
     return this.auth.login(body, ip);
   }
 

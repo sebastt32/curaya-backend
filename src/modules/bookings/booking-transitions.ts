@@ -16,7 +16,13 @@ const ACTIVE: BookingStatus[] = ['scheduled', 'confirmed'];
  * - professional: scheduled → confirmed; scheduled|confirmed → cancelled before startAt;
  *   scheduled|confirmed → completed|no_show only after startAt
  */
-export function canTransition({ actor, from, to, now, startAt }: TransitionInput): boolean {
+export function canTransition({
+  actor,
+  from,
+  to,
+  now,
+  startAt,
+}: TransitionInput): boolean {
   const started = now.getTime() >= startAt.getTime();
   if (!ACTIVE.includes(from)) return false;
   if (to === 'cancelled') return !started;

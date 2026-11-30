@@ -13,7 +13,9 @@ export type UserDto = {
 };
 
 /** Prisma include that loads what toUserDto needs. */
-export const userWithProfessional = { professional: { select: { id: true } } } as const;
+export const userWithProfessional = {
+  professional: { select: { id: true } },
+} as const;
 
 type UserRecord = {
   id: string;

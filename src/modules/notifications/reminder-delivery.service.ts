@@ -23,7 +23,11 @@ export class ReminderDeliveryService {
    * @param attempt 1-based attempt number of this job run.
    * @param maxAttempts after the last failed attempt the reminder is marked `failed`.
    */
-  async deliver(reminderId: string, attempt: number, maxAttempts: number): Promise<DeliveryResult> {
+  async deliver(
+    reminderId: string,
+    attempt: number,
+    maxAttempts: number,
+  ): Promise<DeliveryResult> {
     const reminder = await this.prisma.reminder.findUnique({
       where: { id: reminderId },
       include: {
@@ -33,9 +37,18 @@ export class ReminderDeliveryService {
             status: true,
             startAt: true,
             service: { select: { title: true } },
-            professional: { select: { user: { select: { firstName: true, lastName: true } } } },
+            professional: {
+              select: { user: { select: { firstName: true, lastName: true } } },
+            },
             client: {
-              select: { id: true, firstName: true, phoneWhatsapp: true, whatsappOptIn: true, expoPushToken: true, isActive: true },
+              select: {
+                id: true,
+                firstName: true,
+                phoneWhatsapp: true,
+                whatsappOptIn: true,
+                expoPushToken: true,
+                isActive: true,
+              },
             },
           },
         },
@@ -45,10 +58,20 @@ export class ReminderDeliveryService {
 
     const { booking } = reminder;
     // Re-check at send time: cancelled, moved or already started bookings are skipped.
-    const moved = reminderTime(reminder.type, booking.startAt).getTime() !== reminder.scheduledFor.getTime();
+    const moved =
+      reminderTime(reminder.type, booking.startAt).getTime() !==
+      reminder.scheduledFor.getTime();
     const started = this.clock.now().getTime() >= booking.startAt.getTime();
-    if (booking.status === 'cancelled' || moved || started || !booking.client.isActive) {
-      await this.prisma.reminder.update({ where: { id: reminder.id }, data: { status: 'skipped' } });
+    if (
+      booking.status === 'cancelled' ||
+      moved ||
+      started ||
+      !booking.client.isActive
+    ) {
+      await this.prisma.reminder.update({
+        where: { id: reminder.id },
+        data: { status: 'skipped' },
+      });
       return 'skipped';
     }
 
@@ -59,26 +82,46 @@ export class ReminderDeliveryService {
       if (booking.client.whatsappOptIn && booking.client.phoneWhatsapp) {
         whatsappMessageId = await this.whatsapp.sendTemplate({
           to: booking.client.phoneWhatsapp,
-          parameters: [booking.client.firstName, booking.service.title, professional, when],
+          parameters: [
+            booking.client.firstName,
+            booking.service.title,
+            professional,
+            when,
+          ],
         });
       }
       if (booking.client.expoPushToken) {
         await this.push.send(booking.client.expoPushToken, {
-          title: reminder.type === 'h24' ? 'Tu cita es mañana' : 'Tu cita es en 2 horas',
+          title:
+            reminder.type === 'h24'
+              ? 'Tu cita es mañana'
+              : 'Tu cita es en 2 horas',
           body: `${booking.service.title} con ${professional}: ${when}.`,
           data: bookingPushData(booking.id),
         });
       }
       await this.prisma.reminder.update({
         where: { id: reminder.id },
-        data: { status: 'sent', attempts: attempt, sentAt: this.clock.now(), whatsappMessageId, errorMessage: null },
+        data: {
+          status: 'sent',
+          attempts: attempt,
+          sentAt: this.clock.now(),
+          whatsappMessageId,
+          errorMessage: null,
+        },
       });
       return 'sent';
     } catch (error) {
-      const errorMessage = (error instanceof Error ? error.message : String(error)).slice(0, 1000);
+      const errorMessage = (
+        error instanceof Error ? error.message : String(error)
+      ).slice(0, 1000);
       await this.prisma.reminder.update({
         where: { id: reminder.id },
-        data: { attempts: attempt, errorMessage, ...(attempt >= maxAttempts ? { status: 'failed' as const } : {}) },
+        data: {
+          attempts: attempt,
+          errorMessage,
+          ...(attempt >= maxAttempts ? { status: 'failed' as const } : {}),
+        },
       });
       throw error;
     }

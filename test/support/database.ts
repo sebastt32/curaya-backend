@@ -16,7 +16,9 @@ export async function isDatabaseReachable(): Promise<boolean> {
     return true;
   } catch (error) {
     if (process.env.E2E_REQUIRE_DB === 'true') {
-      throw new Error(`E2E_REQUIRE_DB is set but the database is unreachable: ${String(error)}`);
+      throw new Error(
+        `E2E_REQUIRE_DB is set but the database is unreachable: ${String(error)}`,
+      );
     }
     return false;
   } finally {
@@ -42,7 +44,9 @@ export async function truncateAll(): Promise<void> {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
-    await client.query(`TRUNCATE ${TABLES.map((t) => `"${t}"`).join(', ')} RESTART IDENTITY CASCADE`);
+    await client.query(
+      `TRUNCATE ${TABLES.map((t) => `"${t}"`).join(', ')} RESTART IDENTITY CASCADE`,
+    );
   } finally {
     await client.end();
   }

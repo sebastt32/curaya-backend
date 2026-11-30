@@ -1,7 +1,11 @@
 import { addDays, bogotaDateOf } from '../../src/shared/time/bogota.js';
 import { bearer, createProfessional, TestApp } from './test-app.js';
 
-export const ALL_WEEK = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ weekday, startTime: '08:00', endTime: '18:00' }));
+export const ALL_WEEK = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({
+  weekday,
+  startTime: '08:00',
+  endTime: '18:00',
+}));
 
 /** Bogota date `days` from today. */
 export function bogotaDateIn(days: number): string {
@@ -12,9 +16,19 @@ export function bogotaDateIn(days: number): string {
 export async function bookableProfessional(
   t: TestApp,
   service: Record<string, unknown> = {},
-): Promise<{ accessToken: string; userId: string; professionalId: string; serviceId: string }> {
+): Promise<{
+  accessToken: string;
+  userId: string;
+  professionalId: string;
+  serviceId: string;
+}> {
   const pro = await createProfessional(t);
-  await t.http().put('/api/v1/professionals/me/availability').set(bearer(pro.accessToken)).send(ALL_WEEK).expect(200);
+  await t
+    .http()
+    .put('/api/v1/professionals/me/availability')
+    .set(bearer(pro.accessToken))
+    .send(ALL_WEEK)
+    .expect(200);
   const category = await t.prisma.serviceCategory.findFirstOrThrow();
   const res = await t
     .http()
@@ -42,7 +56,9 @@ export async function pastBooking(
   daysAgo = 1,
 ): Promise<string> {
   // Distinct days per call avoid overlapping bookings of the same professional.
-  const startAt = new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000);
+  const startAt = new Date(
+    Date.now() - daysAgo * 24 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000,
+  );
   const booking = await t.prisma.booking.create({
     data: {
       clientId,

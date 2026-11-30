@@ -21,7 +21,11 @@ export class UsersService {
     return toUserDto(user);
   }
 
-  async updateMe(userId: string, input: UpdateMeInput, ip?: string): Promise<UserDto> {
+  async updateMe(
+    userId: string,
+    input: UpdateMeInput,
+    ip?: string,
+  ): Promise<UserDto> {
     const data = Object.fromEntries(
       Object.entries(input).filter(([, value]) => value !== undefined),
     ) as UpdateMeInput;
@@ -42,6 +46,9 @@ export class UsersService {
   }
 
   async setPushToken(userId: string, token: string): Promise<void> {
-    await this.prisma.user.update({ where: { id: userId }, data: { expoPushToken: token } });
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { expoPushToken: token },
+    });
   }
 }

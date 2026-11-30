@@ -16,7 +16,11 @@ const record = {
 function setup() {
   const prisma = { user: { findUnique: vi.fn(), update: vi.fn() } };
   const audit = { record: vi.fn() };
-  return { service: new UsersService(prisma as any, audit as any), prisma, audit };
+  return {
+    service: new UsersService(prisma as any, audit as any),
+    prisma,
+    audit,
+  };
 }
 
 describe('UsersService', () => {
@@ -45,12 +49,23 @@ describe('UsersService', () => {
 
   it('updates only the provided fields and audits the field names (not values)', async () => {
     const { service, prisma, audit } = setup();
-    prisma.user.update.mockResolvedValue({ ...record, firstName: 'Anita', phoneWhatsapp: null });
+    prisma.user.update.mockResolvedValue({
+      ...record,
+      firstName: 'Anita',
+      phoneWhatsapp: null,
+    });
 
-    const user = await service.updateMe('u1', { firstName: 'Anita', phoneWhatsapp: null }, '1.2.3.4');
+    const user = await service.updateMe(
+      'u1',
+      { firstName: 'Anita', phoneWhatsapp: null },
+      '1.2.3.4',
+    );
 
     expect(prisma.user.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'u1' }, data: { firstName: 'Anita', phoneWhatsapp: null } }),
+      expect.objectContaining({
+        where: { id: 'u1' },
+        data: { firstName: 'Anita', phoneWhatsapp: null },
+      }),
     );
     expect(user.firstName).toBe('Anita');
     expect(audit.record).toHaveBeenCalledWith({

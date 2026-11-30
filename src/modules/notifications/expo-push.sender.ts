@@ -23,10 +23,15 @@ export class ExpoPushSender extends PushSender {
 
   async send(token: string, message: PushMessage): Promise<void> {
     if (!this.enabled) {
-      this.logger.log(`[push disabled] "${message.title}" ${JSON.stringify(message.data ?? {})}`);
+      this.logger.log(
+        `[push disabled] "${message.title}" ${JSON.stringify(message.data ?? {})}`,
+      );
       return;
     }
-    const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json' };
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    };
     if (this.accessToken) headers.Authorization = `Bearer ${this.accessToken}`;
     const response = await this.fetchFn(EXPO_PUSH_URL, {
       method: 'POST',
@@ -40,10 +45,15 @@ export class ExpoPushSender extends PushSender {
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) throw new Error(`Expo push failed with status ${response.status}`);
-    const result = (await response.json()) as { data?: { status?: string; message?: string } };
+    if (!response.ok)
+      throw new Error(`Expo push failed with status ${response.status}`);
+    const result = (await response.json()) as {
+      data?: { status?: string; message?: string };
+    };
     if (result.data?.status === 'error') {
-      throw new Error(`Expo push rejected: ${result.data.message ?? 'unknown error'}`);
+      throw new Error(
+        `Expo push rejected: ${result.data.message ?? 'unknown error'}`,
+      );
     }
   }
 }

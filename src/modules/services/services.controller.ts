@@ -1,4 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { uuidSchema } from '../../shared/http/schemas.js';
 import type { AuthUser } from '../auth/auth.types.js';
@@ -27,7 +36,10 @@ export class ServicesController {
 
   @Post()
   @ApiOperation({ summary: 'Publish a service' })
-  create(@CurrentUser() user: AuthUser, @Body({ schema: createServiceSchema }) body: CreateServiceInput) {
+  create(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: createServiceSchema }) body: CreateServiceInput,
+  ) {
     return this.services.create(user.id, body);
   }
 
@@ -44,7 +56,10 @@ export class ServicesController {
   @Delete(':id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Deactivate one of my services (soft delete)' })
-  async remove(@CurrentUser() user: AuthUser, @Param('id', { schema: uuidSchema }) id: string): Promise<void> {
+  async remove(
+    @CurrentUser() user: AuthUser,
+    @Param('id', { schema: uuidSchema }) id: string,
+  ): Promise<void> {
     await this.services.remove(user.id, id);
   }
 }

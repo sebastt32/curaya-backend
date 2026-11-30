@@ -1,5 +1,10 @@
 import { isDatabaseReachable, truncateAll } from './support/database.js';
-import { bearer, createTestApp, registerUser, TestApp } from './support/test-app.js';
+import {
+  bearer,
+  createTestApp,
+  registerUser,
+  TestApp,
+} from './support/test-app.js';
 
 const hasDb = await isDatabaseReachable();
 
@@ -39,7 +44,9 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       whatsappOptIn: false,
       professionalId: null,
     });
-    const stored = await t.prisma.user.findUniqueOrThrow({ where: { email: 'laura@example.com' } });
+    const stored = await t.prisma.user.findUniqueOrThrow({
+      where: { email: 'laura@example.com' },
+    });
     expect(stored.passwordHash).toMatch(/^\$argon2id\$/);
     expect(stored.dataConsentAt).toBeInstanceOf(Date);
 
@@ -57,11 +64,19 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       .expect(200);
     expect(refreshed.body.refreshToken).not.toBe(login.body.refreshToken);
 
-    const me = await t.http().get('/api/v1/me').set(bearer(refreshed.body.accessToken)).expect(200);
+    const me = await t
+      .http()
+      .get('/api/v1/me')
+      .set(bearer(refreshed.body.accessToken))
+      .expect(200);
     expect(me.body.email).toBe('laura@example.com');
 
-    const actions = (await t.prisma.auditLog.findMany({ where: { userId: stored.id } })).map((a) => a.action);
-    expect(actions).toEqual(expect.arrayContaining(['auth.register', 'auth.login_success']));
+    const actions = (
+      await t.prisma.auditLog.findMany({ where: { userId: stored.id } })
+    ).map((a) => a.action);
+    expect(actions).toEqual(
+      expect.arrayContaining(['auth.register', 'auth.login_success']),
+    );
   });
 
   it('rejects a duplicate email with 409 EMAIL_TAKEN', async () => {
@@ -97,7 +112,9 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       })
       .expect(400);
     expect(res.body.code).toBe('VALIDATION_ERROR');
-    expect(Object.keys(res.body.details.fields)).toEqual(expect.arrayContaining(['role', 'dataConsent']));
+    expect(Object.keys(res.body.details.fields)).toEqual(
+      expect.arrayContaining(['role', 'dataConsent']),
+    );
   });
 
   it('answers INVALID_CREDENTIALS for wrong password and unknown email, and audits the failure', async () => {
@@ -114,13 +131,18 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       .expect(401);
     expect(wrong.body).toEqual(unknown.body);
     expect(wrong.body.code).toBe('INVALID_CREDENTIALS');
-    const failures = await t.prisma.auditLog.count({ where: { action: 'auth.login_failure' } });
+    const failures = await t.prisma.auditLog.count({
+      where: { action: 'auth.login_failure' },
+    });
     expect(failures).toBeGreaterThanOrEqual(2);
   });
 
   it('rejects inactive users at login', async () => {
     const user = await registerUser(t, 'client');
-    await t.prisma.user.update({ where: { id: user.user.id }, data: { isActive: false } });
+    await t.prisma.user.update({
+      where: { id: user.user.id },
+      data: { isActive: false },
+    });
     const res = await t
       .http()
       .post('/api/v1/auth/login')
@@ -130,7 +152,11 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
   });
 
   it('rejects an invalid refresh token with UNAUTHORIZED', async () => {
-    const res = await t.http().post('/api/v1/auth/refresh').send({ refreshToken: 'garbage' }).expect(401);
+    const res = await t
+      .http()
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: 'garbage' })
+      .expect(401);
     expect(res.body.code).toBe('UNAUTHORIZED');
   });
 
@@ -142,7 +168,12 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       .set(bearer(user.accessToken))
       .send({ firstName: 'Pedrito', phoneWhatsapp: null, whatsappOptIn: false })
       .expect(200);
-    expect(res.body).toMatchObject({ firstName: 'Pedrito', phoneWhatsapp: null, whatsappOptIn: false, role: 'professional' });
+    expect(res.body).toMatchObject({
+      firstName: 'Pedrito',
+      phoneWhatsapp: null,
+      whatsappOptIn: false,
+      role: 'professional',
+    });
 
     await t
       .http()
@@ -150,9 +181,15 @@ describe.skipIf(!hasDb)('F1 Identity (e2e, real database)', () => {
       .set(bearer(user.accessToken))
       .send({ token: 'ExponentPushToken[xyz]' })
       .expect(204);
-    const stored = await t.prisma.user.findUniqueOrThrow({ where: { id: user.user.id } });
+    const stored = await t.prisma.user.findUniqueOrThrow({
+      where: { id: user.user.id },
+    });
     expect(stored.expoPushToken).toBe('ExponentPushToken[xyz]');
-    expect(await t.prisma.auditLog.count({ where: { userId: user.user.id, action: 'user.profile_update' } })).toBe(1);
+    expect(
+      await t.prisma.auditLog.count({
+        where: { userId: user.user.id, action: 'user.profile_update' },
+      }),
+    ).toBe(1);
   });
 
   it('requires a token for /me', async () => {

@@ -1,8 +1,20 @@
 import { Body, Controller, Get, HttpCode, Patch, Put } from '@nestjs/common';
-import { ApiBearerAuth, ApiNoContentResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiNoContentResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth.types.js';
-import { ClientIp, CurrentUser } from '../auth/decorators/current-user.decorator.js';
-import { pushTokenSchema, updateMeSchema, type UpdateMeInput } from './users.schemas.js';
+import {
+  ClientIp,
+  CurrentUser,
+} from '../auth/decorators/current-user.decorator.js';
+import {
+  pushTokenSchema,
+  updateMeSchema,
+  type UpdateMeInput,
+} from './users.schemas.js';
 import { UsersService } from './users.service.js';
 
 @ApiTags('me')

@@ -48,17 +48,37 @@ const ORDER_BY: Record<SearchQuery['sort'], Prisma.Sql> = {
   rating: Prisma.sql`ORDER BY rating_avg DESC NULLS LAST, rating_count DESC, is_verified DESC, id`,
 };
 
-export type SearchRow = { id: string; rating_avg: number | null; rating_count: number };
+export type SearchRow = {
+  id: string;
+  rating_avg: number | null;
+  rating_count: number;
+};
 
 /** Builds the parameterized page and count queries for GET /services. */
-export function buildSearchQuery(query: SearchQuery): { list: Prisma.Sql; count: Prisma.Sql } {
-  const conditions: Prisma.Sql[] = [Prisma.sql`s.is_active = true`, Prisma.sql`u.is_active = true`];
-  if (query.categoryId) conditions.push(Prisma.sql`s.category_id = ${query.categoryId}`);
-  if (query.specialtyId) conditions.push(Prisma.sql`p.specialty_id = ${query.specialtyId}`);
-  if (query.city) conditions.push(Prisma.sql`${norm('p.city')} = ${normalizeText(query.city)}`);
-  if (query.modality) conditions.push(Prisma.sql`s.modality = ${query.modality}::"ServiceModality"`);
-  if (query.minPrice !== undefined) conditions.push(Prisma.sql`s.price_cop >= ${query.minPrice}`);
-  if (query.maxPrice !== undefined) conditions.push(Prisma.sql`s.price_cop <= ${query.maxPrice}`);
+export function buildSearchQuery(query: SearchQuery): {
+  list: Prisma.Sql;
+  count: Prisma.Sql;
+} {
+  const conditions: Prisma.Sql[] = [
+    Prisma.sql`s.is_active = true`,
+    Prisma.sql`u.is_active = true`,
+  ];
+  if (query.categoryId)
+    conditions.push(Prisma.sql`s.category_id = ${query.categoryId}`);
+  if (query.specialtyId)
+    conditions.push(Prisma.sql`p.specialty_id = ${query.specialtyId}`);
+  if (query.city)
+    conditions.push(
+      Prisma.sql`${norm('p.city')} = ${normalizeText(query.city)}`,
+    );
+  if (query.modality)
+    conditions.push(
+      Prisma.sql`s.modality = ${query.modality}::"ServiceModality"`,
+    );
+  if (query.minPrice !== undefined)
+    conditions.push(Prisma.sql`s.price_cop >= ${query.minPrice}`);
+  if (query.maxPrice !== undefined)
+    conditions.push(Prisma.sql`s.price_cop <= ${query.maxPrice}`);
   if (query.verifiedOnly) conditions.push(Prisma.sql`p.is_verified = true`);
 
   const scoreParts: Prisma.Sql[] = [];
@@ -72,10 +92,14 @@ export function buildSearchQuery(query: SearchQuery): { list: Prisma.Sql; count:
       )})`,
     );
     for (const f of FIELDS) {
-      scoreParts.push(Prisma.sql`(CASE WHEN ${f.expr} LIKE ${pattern} THEN ${f.weight} ELSE 0 END)`);
+      scoreParts.push(
+        Prisma.sql`(CASE WHEN ${f.expr} LIKE ${pattern} THEN ${f.weight} ELSE 0 END)`,
+      );
     }
   }
-  const score = scoreParts.length ? Prisma.join(scoreParts, ' + ') : Prisma.sql`0`;
+  const score = scoreParts.length
+    ? Prisma.join(scoreParts, ' + ')
+    : Prisma.sql`0`;
   const where = Prisma.join(conditions, ' AND ');
 
   const from = Prisma.sql`

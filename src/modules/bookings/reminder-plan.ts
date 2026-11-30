@@ -11,7 +11,10 @@ export function reminderTime(type: ReminderType, startAt: Date): Date {
 }
 
 /** h24 and h2 reminders that are still in the future. */
-export function planReminders(startAt: Date, now: Date): { type: ReminderType; scheduledFor: Date }[] {
+export function planReminders(
+  startAt: Date,
+  now: Date,
+): { type: ReminderType; scheduledFor: Date }[] {
   return (Object.keys(REMINDER_OFFSETS_MS) as ReminderType[])
     .map((type) => ({ type, scheduledFor: reminderTime(type, startAt) }))
     .filter((r) => r.scheduledFor.getTime() > now.getTime());

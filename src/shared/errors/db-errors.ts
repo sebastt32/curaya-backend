@@ -6,7 +6,11 @@
 
 const SQLSTATE = /^[0-9A-Z]{5}$/;
 
-function collectCodes(error: unknown, depth = 0, codes = new Set<string>()): Set<string> {
+function collectCodes(
+  error: unknown,
+  depth = 0,
+  codes = new Set<string>(),
+): Set<string> {
   if (!error || typeof error !== 'object' || depth > 6) return codes;
   const record = error as Record<string, unknown>;
   for (const key of ['code', 'originalCode']) {
@@ -27,7 +31,9 @@ function messageOf(error: unknown): string {
 /** Returns true when the error has the given SQLSTATE anywhere in its chain. */
 export function hasSqlState(error: unknown, sqlState: string): boolean {
   if (!SQLSTATE.test(sqlState)) return false;
-  return collectCodes(error).has(sqlState) || messageOf(error).includes(sqlState);
+  return (
+    collectCodes(error).has(sqlState) || messageOf(error).includes(sqlState)
+  );
 }
 
 /** Unique constraint violation (Prisma P2002 or SQLSTATE 23505). */

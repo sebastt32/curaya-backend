@@ -4,11 +4,17 @@ import { SchemaValidationPipe } from './validation.pipe.js';
 
 describe('SchemaValidationPipe', () => {
   const pipe = new SchemaValidationPipe();
-  const schema = z.object({ name: z.string().min(2), nested: z.object({ age: z.number() }) });
+  const schema = z.object({
+    name: z.string().min(2),
+    nested: z.object({ age: z.number() }),
+  });
 
   it('returns the parsed value', async () => {
     await expect(
-      pipe.transform({ name: 'Ana', nested: { age: 3 } }, { type: 'body', schema }),
+      pipe.transform(
+        { name: 'Ana', nested: { age: 3 } },
+        { type: 'body', schema },
+      ),
     ).resolves.toEqual({ name: 'Ana', nested: { age: 3 } });
   });
 
@@ -20,7 +26,9 @@ describe('SchemaValidationPipe', () => {
     expect(error.toBody()).toMatchObject({
       statusCode: 400,
       code: 'VALIDATION_ERROR',
-      details: { fields: { name: expect.any(String), 'nested.age': expect.any(String) } },
+      details: {
+        fields: { name: expect.any(String), 'nested.age': expect.any(String) },
+      },
     });
   });
 

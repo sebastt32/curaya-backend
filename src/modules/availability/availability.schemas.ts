@@ -29,7 +29,11 @@ export const availabilitySchema = z
           timeToMinutes(other.startTime) < timeToMinutes(block.endTime),
       );
       if (overlaps) {
-        ctx.addIssue({ code: 'custom', path: [i], message: 'Se cruza con otro bloque del mismo día' });
+        ctx.addIssue({
+          code: 'custom',
+          path: [i],
+          message: 'Se cruza con otro bloque del mismo día',
+        });
       }
     });
   });

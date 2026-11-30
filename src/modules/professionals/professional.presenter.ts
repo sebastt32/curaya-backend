@@ -11,7 +11,9 @@ export type ProfessionalProfileDto = {
   isVerified: boolean;
 };
 
-export const profileInclude = { specialty: { select: { id: true, name: true } } } as const;
+export const profileInclude = {
+  specialty: { select: { id: true, name: true } },
+} as const;
 
 type ProfileRecord = {
   id: string;
@@ -63,7 +65,10 @@ type SummaryRecord = {
   user: { firstName: string; lastName: string };
 };
 
-export function toSummaryDto(p: SummaryRecord, rating: RatingDto): ProfessionalSummaryDto {
+export function toSummaryDto(
+  p: SummaryRecord,
+  rating: RatingDto,
+): ProfessionalSummaryDto {
   return {
     id: p.id,
     firstName: p.user.firstName,
@@ -77,8 +82,12 @@ export function toSummaryDto(p: SummaryRecord, rating: RatingDto): ProfessionalS
 }
 
 /** Average rounded to one decimal; null when there are no reviews. */
-export function toRating(average: number | null | undefined, count: number | null | undefined): RatingDto {
+export function toRating(
+  average: number | null | undefined,
+  count: number | null | undefined,
+): RatingDto {
   const n = count ?? 0;
-  if (!n || average === null || average === undefined) return { average: null, count: n };
+  if (!n || average === null || average === undefined)
+    return { average: null, count: n };
   return { average: Math.round(average * 10) / 10, count: n };
 }

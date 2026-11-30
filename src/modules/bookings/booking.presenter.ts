@@ -1,4 +1,7 @@
-import type { BookingStatus, ServiceModality } from '../../generated/prisma/enums.js';
+import type {
+  BookingStatus,
+  ServiceModality,
+} from '../../generated/prisma/enums.js';
 
 /** Contract `Booking`. */
 export type BookingDto = {
@@ -8,17 +11,37 @@ export type BookingDto = {
   status: BookingStatus;
   address: string | null;
   notes: string | null;
-  service: { id: string; title: string; modality: ServiceModality; priceCop: number };
+  service: {
+    id: string;
+    title: string;
+    modality: ServiceModality;
+    priceCop: number;
+  };
   professional: { id: string; firstName: string; lastName: string };
-  client: { id: string; firstName: string; lastName: string; phoneWhatsapp: string | null };
+  client: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phoneWhatsapp: string | null;
+  };
   hasReview: boolean;
   createdAt: string;
 };
 
 export const bookingInclude = {
-  service: { select: { id: true, title: true, modality: true, priceCop: true } },
-  professional: { select: { id: true, userId: true, user: { select: { firstName: true, lastName: true } } } },
-  client: { select: { id: true, firstName: true, lastName: true, phoneWhatsapp: true } },
+  service: {
+    select: { id: true, title: true, modality: true, priceCop: true },
+  },
+  professional: {
+    select: {
+      id: true,
+      userId: true,
+      user: { select: { firstName: true, lastName: true } },
+    },
+  },
+  client: {
+    select: { id: true, firstName: true, lastName: true, phoneWhatsapp: true },
+  },
   review: { select: { id: true } },
 } as const;
 
@@ -31,9 +54,23 @@ export type BookingRecord = {
   address: string | null;
   notes: string | null;
   createdAt: Date;
-  service: { id: string; title: string; modality: ServiceModality; priceCop: number };
-  professional: { id: string; userId: string; user: { firstName: string; lastName: string } };
-  client: { id: string; firstName: string; lastName: string; phoneWhatsapp: string | null };
+  service: {
+    id: string;
+    title: string;
+    modality: ServiceModality;
+    priceCop: number;
+  };
+  professional: {
+    id: string;
+    userId: string;
+    user: { firstName: string; lastName: string };
+  };
+  client: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    phoneWhatsapp: string | null;
+  };
   review: { id: string } | null;
 };
 
@@ -45,7 +82,12 @@ export function toBookingDto(b: BookingRecord): BookingDto {
     status: b.status,
     address: b.address,
     notes: b.notes,
-    service: { id: b.service.id, title: b.service.title, modality: b.service.modality, priceCop: b.service.priceCop },
+    service: {
+      id: b.service.id,
+      title: b.service.title,
+      modality: b.service.modality,
+      priceCop: b.service.priceCop,
+    },
     professional: {
       id: b.professional.id,
       firstName: b.professional.user.firstName,

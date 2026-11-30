@@ -12,7 +12,9 @@ const fields = {
     .int()
     .min(10)
     .max(480)
-    .refine((value) => value % 5 === 0, { message: 'La duración debe ser múltiplo de 5 minutos' }),
+    .refine((value) => value % 5 === 0, {
+      message: 'La duración debe ser múltiplo de 5 minutos',
+    }),
   modality: z.enum(MODALITIES),
 };
 

@@ -25,8 +25,12 @@ describe('buildSearchQuery', () => {
   it('orders relevance by verified first, then text match, then rating', () => {
     const { list } = buildSearchQuery(base);
     const order = list.sql.slice(list.sql.indexOf('ORDER BY'));
-    expect(order.indexOf('is_verified DESC')).toBeLessThan(order.indexOf('score DESC'));
-    expect(order.indexOf('score DESC')).toBeLessThan(order.indexOf('rating_avg DESC NULLS LAST'));
+    expect(order.indexOf('is_verified DESC')).toBeLessThan(
+      order.indexOf('score DESC'),
+    );
+    expect(order.indexOf('score DESC')).toBeLessThan(
+      order.indexOf('rating_avg DESC NULLS LAST'),
+    );
   });
 
   it.each([
@@ -35,7 +39,9 @@ describe('buildSearchQuery', () => {
     ['rating', 'rating_avg DESC NULLS LAST'],
   ] as const)('supports sort=%s', (sort, clause) => {
     const { list } = buildSearchQuery({ ...base, sort });
-    expect(list.sql.slice(list.sql.indexOf('ORDER BY'))).toMatch(new RegExp(`^ORDER BY ${clause.replace(/ /g, '\\s+')}`));
+    expect(list.sql.slice(list.sql.indexOf('ORDER BY'))).toMatch(
+      new RegExp(`^ORDER BY ${clause.replace(/ /g, '\\s+')}`),
+    );
   });
 
   it('adds a parameterized clause per filter (no string interpolation of input)', () => {
@@ -52,7 +58,15 @@ describe('buildSearchQuery', () => {
     });
     expect(list.sql).not.toContain('DROP TABLE');
     expect(list.values).toEqual(
-      expect.arrayContaining([3, 2, 'bogota', 'home_visit', 1000, 5000, '%terapia\';%']),
+      expect.arrayContaining([
+        3,
+        2,
+        'bogota',
+        'home_visit',
+        1000,
+        5000,
+        "%terapia';%",
+      ]),
     );
     expect(list.sql).toContain('p.is_verified = true');
   });

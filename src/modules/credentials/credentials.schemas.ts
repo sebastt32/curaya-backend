@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { paginationSchema } from '../../shared/http/pagination.js';
 
-export const CREDENTIAL_TYPES = ['degree', 'specialization', 'certificate', 'license'] as const;
+export const CREDENTIAL_TYPES = [
+  'degree',
+  'specialization',
+  'certificate',
+  'license',
+] as const;
 
 /** Text fields of the multipart upload (values arrive as strings). */
 export const uploadCredentialSchema = z.object({

@@ -20,7 +20,10 @@ export const personNameSchema = z.string().trim().min(1).max(80);
 export const phoneE164Schema = z
   .string()
   .trim()
-  .regex(/^\+[1-9]\d{7,14}$/, 'El teléfono debe estar en formato internacional, p. ej. +573001234567');
+  .regex(
+    /^\+[1-9]\d{7,14}$/,
+    'El teléfono debe estar en formato internacional, p. ej. +573001234567',
+  );
 
 export const registerSchema = z.object({
   email: emailSchema,

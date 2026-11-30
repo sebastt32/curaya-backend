@@ -45,7 +45,8 @@ export class CredentialsService {
     ip?: string,
   ): Promise<CredentialDto> {
     const professionalId = await this.profiles.requireProfileId(userId);
-    if (!file || file.size === 0 || file.size > MAX_UPLOAD_BYTES) throw new AppError('FILE_INVALID');
+    if (!file || file.size === 0 || file.size > MAX_UPLOAD_BYTES)
+      throw new AppError('FILE_INVALID');
     const type = detectFileType(file.buffer);
     if (!type) throw new AppError('FILE_INVALID');
 
@@ -81,13 +82,18 @@ export class CredentialsService {
     return credentials.map(toCredentialDto);
   }
 
-  async deleteMine(userId: string, credentialId: string, ip?: string): Promise<void> {
+  async deleteMine(
+    userId: string,
+    credentialId: string,
+    ip?: string,
+  ): Promise<void> {
     const professionalId = await this.profiles.requireProfileId(userId);
     const credential = await this.prisma.credential.findFirst({
       where: { id: credentialId, professionalId },
     });
     if (!credential) throw new AppError('NOT_FOUND');
-    if (credential.status === 'approved') throw new AppError('CREDENTIAL_NOT_EDITABLE');
+    if (credential.status === 'approved')
+      throw new AppError('CREDENTIAL_NOT_EDITABLE');
     await this.prisma.credential.delete({ where: { id: credential.id } });
     await this.removeFile(credential.filePath);
     await this.audit.record({
@@ -99,7 +105,9 @@ export class CredentialsService {
     });
   }
 
-  async adminList(query: AdminCredentialsQuery): Promise<Page<AdminCredentialDto>> {
+  async adminList(
+    query: AdminCredentialsQuery,
+  ): Promise<Page<AdminCredentialDto>> {
     const where = { status: query.status };
     const [rows, total] = await Promise.all([
       this.prisma.credential.findMany({
@@ -132,11 +140,22 @@ export class CredentialsService {
     return toPage(items, total, query);
   }
 
-  async adminFileUrl(adminId: string, credentialId: string, ip?: string): Promise<{ url: string; expiresAt: string }> {
-    const credential = await this.prisma.credential.findUnique({ where: { id: credentialId } });
+  async adminFileUrl(
+    adminId: string,
+    credentialId: string,
+    ip?: string,
+  ): Promise<{ url: string; expiresAt: string }> {
+    const credential = await this.prisma.credential.findUnique({
+      where: { id: credentialId },
+    });
     if (!credential) throw new AppError('NOT_FOUND');
-    const expiresAt = new Date(this.clock.now().getTime() + SIGNED_URL_TTL_SECONDS * 1000);
-    const url = await this.storage.signedUrl(credential.filePath, SIGNED_URL_TTL_SECONDS);
+    const expiresAt = new Date(
+      this.clock.now().getTime() + SIGNED_URL_TTL_SECONDS * 1000,
+    );
+    const url = await this.storage.signedUrl(
+      credential.filePath,
+      SIGNED_URL_TTL_SECONDS,
+    );
     await this.audit.record({
       action: 'credential.file_access',
       entity: 'credential',
@@ -153,30 +172,40 @@ export class CredentialsService {
     input: ReviewCredentialInput,
     ip?: string,
   ): Promise<CredentialDto> {
-    const existing = await this.prisma.credential.findUnique({ where: { id: credentialId } });
+    const existing = await this.prisma.credential.findUnique({
+      where: { id: credentialId },
+    });
     if (!existing) throw new AppError('NOT_FOUND');
 
-    const { credential, professionalUserId } = await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.credential.update({
-        where: { id: credentialId },
-        data: {
-          status: input.status,
-          rejectionReason: input.status === 'rejected' ? (input.rejectionReason ?? null) : null,
-          reviewedById: adminId,
-          reviewedAt: this.clock.now(),
-        },
-      });
-      // is_verified is true iff the professional has at least one approved credential.
-      const approved = await tx.credential.count({
-        where: { professionalId: existing.professionalId, status: 'approved' },
-      });
-      const professional = await tx.professional.update({
-        where: { id: existing.professionalId },
-        data: { isVerified: approved > 0 },
-        select: { userId: true },
-      });
-      return { credential: updated, professionalUserId: professional.userId };
-    });
+    const { credential, professionalUserId } = await this.prisma.$transaction(
+      async (tx) => {
+        const updated = await tx.credential.update({
+          where: { id: credentialId },
+          data: {
+            status: input.status,
+            rejectionReason:
+              input.status === 'rejected'
+                ? (input.rejectionReason ?? null)
+                : null,
+            reviewedById: adminId,
+            reviewedAt: this.clock.now(),
+          },
+        });
+        // is_verified is true iff the professional has at least one approved credential.
+        const approved = await tx.credential.count({
+          where: {
+            professionalId: existing.professionalId,
+            status: 'approved',
+          },
+        });
+        const professional = await tx.professional.update({
+          where: { id: existing.professionalId },
+          data: { isVerified: approved > 0 },
+          select: { userId: true },
+        });
+        return { credential: updated, professionalUserId: professional.userId };
+      },
+    );
 
     await this.audit.record({
       action: 'credential.review',
@@ -188,14 +217,19 @@ export class CredentialsService {
     });
     this.notifier
       .notifyUser(professionalUserId, {
-      title: input.status === 'approved' ? 'Credencial aprobada' : 'Credencial rechazada',
-      body:
-        input.status === 'approved'
-          ? `Tu credencial "${credential.title}" fue verificada.`
-          : `Tu credencial "${credential.title}" fue rechazada: ${credential.rejectionReason ?? ''}`.trim(),
-      data: credentialPushData(credential.id),
+        title:
+          input.status === 'approved'
+            ? 'Credencial aprobada'
+            : 'Credencial rechazada',
+        body:
+          input.status === 'approved'
+            ? `Tu credencial "${credential.title}" fue verificada.`
+            : `Tu credencial "${credential.title}" fue rechazada: ${credential.rejectionReason ?? ''}`.trim(),
+        data: credentialPushData(credential.id),
       })
-      .catch((error: unknown) => this.logger.warn(`Push notification failed: ${String(error)}`));
+      .catch((error: unknown) =>
+        this.logger.warn(`Push notification failed: ${String(error)}`),
+      );
     return toCredentialDto(credential);
   }
 

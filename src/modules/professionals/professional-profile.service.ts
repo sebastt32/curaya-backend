@@ -3,8 +3,15 @@ import { AppError } from '../../shared/errors/app-error.js';
 import { isUniqueViolation } from '../../shared/errors/db-errors.js';
 import { PrismaService } from '../../shared/prisma/prisma.service.js';
 import { AuditService } from '../audit/audit.service.js';
-import { profileInclude, ProfessionalProfileDto, toProfileDto } from './professional.presenter.js';
-import type { CreateProfileInput, UpdateProfileInput } from './professionals.schemas.js';
+import {
+  profileInclude,
+  ProfessionalProfileDto,
+  toProfileDto,
+} from './professional.presenter.js';
+import type {
+  CreateProfileInput,
+  UpdateProfileInput,
+} from './professionals.schemas.js';
 
 /** The professional's own profile (role=professional). */
 @Injectable()
@@ -14,7 +21,11 @@ export class ProfessionalProfileService {
     private readonly audit: AuditService,
   ) {}
 
-  async create(userId: string, input: CreateProfileInput, ip?: string): Promise<ProfessionalProfileDto> {
+  async create(
+    userId: string,
+    input: CreateProfileInput,
+    ip?: string,
+  ): Promise<ProfessionalProfileDto> {
     if (await this.prisma.professional.findUnique({ where: { userId } })) {
       throw new AppError('PROFILE_EXISTS');
     }
@@ -46,15 +57,33 @@ export class ProfessionalProfileService {
   }
 
   async getMine(userId: string): Promise<ProfessionalProfileDto> {
-    const profile = await this.prisma.professional.findUnique({ where: { userId }, include: profileInclude });
-    if (!profile) throw new AppError('NOT_FOUND', 'Aún no has creado tu perfil profesional');
+    const profile = await this.prisma.professional.findUnique({
+      where: { userId },
+      include: profileInclude,
+    });
+    if (!profile)
+      throw new AppError(
+        'NOT_FOUND',
+        'Aún no has creado tu perfil profesional',
+      );
     return toProfileDto(profile);
   }
 
-  async update(userId: string, input: UpdateProfileInput, ip?: string): Promise<ProfessionalProfileDto> {
-    const current = await this.prisma.professional.findUnique({ where: { userId } });
-    if (!current) throw new AppError('NOT_FOUND', 'Aún no has creado tu perfil profesional');
-    if (input.specialtyId !== undefined) await this.assertSpecialty(input.specialtyId);
+  async update(
+    userId: string,
+    input: UpdateProfileInput,
+    ip?: string,
+  ): Promise<ProfessionalProfileDto> {
+    const current = await this.prisma.professional.findUnique({
+      where: { userId },
+    });
+    if (!current)
+      throw new AppError(
+        'NOT_FOUND',
+        'Aún no has creado tu perfil profesional',
+      );
+    if (input.specialtyId !== undefined)
+      await this.assertSpecialty(input.specialtyId);
     const data = Object.fromEntries(
       Object.entries(input).filter(([, value]) => value !== undefined),
     ) as UpdateProfileInput;
@@ -82,16 +111,25 @@ export class ProfessionalProfileService {
   }
 
   async findProfileId(userId: string): Promise<string | null> {
-    const profile = await this.prisma.professional.findUnique({ where: { userId }, select: { id: true } });
+    const profile = await this.prisma.professional.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
     return profile?.id ?? null;
   }
 
   private async assertSpecialty(specialtyId: number): Promise<void> {
-    const specialty = await this.prisma.specialty.findUnique({ where: { id: specialtyId } });
+    const specialty = await this.prisma.specialty.findUnique({
+      where: { id: specialtyId },
+    });
     if (!specialty) {
-      throw new AppError('VALIDATION_ERROR', 'Los datos enviados no son válidos', {
-        fields: { specialtyId: 'La especialidad no existe' },
-      });
+      throw new AppError(
+        'VALIDATION_ERROR',
+        'Los datos enviados no son válidos',
+        {
+          fields: { specialtyId: 'La especialidad no existe' },
+        },
+      );
     }
   }
 }

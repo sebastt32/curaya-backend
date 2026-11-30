@@ -21,10 +21,15 @@ export class FilesController {
   ) {}
 
   @Get(':token')
-  async serve(@Param('token') token: string, @Res() res: Response): Promise<void> {
-    if (!(this.storage instanceof LocalDiskStorage)) throw new AppError('NOT_FOUND');
+  async serve(
+    @Param('token') token: string,
+    @Res() res: Response,
+  ): Promise<void> {
+    if (!(this.storage instanceof LocalDiskStorage))
+      throw new AppError('NOT_FOUND');
     const key = this.signer.verify(token, this.clock.now());
-    if (!key) throw new AppError('NOT_FOUND', 'El enlace expiró o no es válido');
+    if (!key)
+      throw new AppError('NOT_FOUND', 'El enlace expiró o no es válido');
     let content: Buffer;
     try {
       content = await this.storage.read(key);
@@ -32,7 +37,10 @@ export class FilesController {
       throw new AppError('NOT_FOUND');
     }
     const ext = key.split('.').pop() ?? '';
-    res.setHeader('Content-Type', MIME_BY_EXT[ext] ?? 'application/octet-stream');
+    res.setHeader(
+      'Content-Type',
+      MIME_BY_EXT[ext] ?? 'application/octet-stream',
+    );
     res.setHeader('Content-Disposition', 'inline');
     res.setHeader('Cache-Control', 'private, no-store');
     res.send(content);

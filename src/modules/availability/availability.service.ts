@@ -7,7 +7,11 @@ import type { AvailabilityBlock } from './availability.schemas.js';
 type ScheduleRow = { weekday: number; startTime: Date; endTime: Date };
 
 export function toBlock(row: ScheduleRow): AvailabilityBlock {
-  return { weekday: row.weekday, startTime: dbDateToTime(row.startTime), endTime: dbDateToTime(row.endTime) };
+  return {
+    weekday: row.weekday,
+    startTime: dbDateToTime(row.startTime),
+    endTime: dbDateToTime(row.endTime),
+  };
 }
 
 /** Weekly recurring availability (Bogota local times). */
@@ -24,7 +28,10 @@ export class AvailabilityService {
     return this.list(professionalId);
   }
 
-  async replaceMine(userId: string, blocks: AvailabilityBlock[]): Promise<AvailabilityBlock[]> {
+  async replaceMine(
+    userId: string,
+    blocks: AvailabilityBlock[],
+  ): Promise<AvailabilityBlock[]> {
     const professionalId = await this.profiles.requireProfileId(userId);
     await this.prisma.$transaction(async (tx) => {
       await tx.availabilitySchedule.deleteMany({ where: { professionalId } });

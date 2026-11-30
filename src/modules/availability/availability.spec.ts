@@ -40,11 +40,22 @@ describe('availabilitySchema', () => {
 describe('AvailabilityService', () => {
   function setup() {
     const prisma: any = {
-      availabilitySchedule: { findMany: vi.fn(), deleteMany: vi.fn(), createMany: vi.fn() },
+      availabilitySchedule: {
+        findMany: vi.fn(),
+        deleteMany: vi.fn(),
+        createMany: vi.fn(),
+      },
     };
     prisma.$transaction = vi.fn((fn: (tx: unknown) => unknown) => fn(prisma));
-    const profiles = { requireProfileId: vi.fn().mockResolvedValue('p1'), findProfileId: vi.fn().mockResolvedValue('p1') };
-    return { service: new AvailabilityService(prisma, profiles as any), prisma, profiles };
+    const profiles = {
+      requireProfileId: vi.fn().mockResolvedValue('p1'),
+      findProfileId: vi.fn().mockResolvedValue('p1'),
+    };
+    return {
+      service: new AvailabilityService(prisma, profiles as any),
+      prisma,
+      profiles,
+    };
   }
 
   const row = (weekday: number, start: string, end: string) => ({
@@ -55,7 +66,10 @@ describe('AvailabilityService', () => {
 
   it('returns blocks as HH:mm sorted by weekday and start', async () => {
     const { service, prisma } = setup();
-    prisma.availabilitySchedule.findMany.mockResolvedValue([row(1, '08:00', '12:00'), row(5, '14:30', '18:00')]);
+    prisma.availabilitySchedule.findMany.mockResolvedValue([
+      row(1, '08:00', '12:00'),
+      row(5, '14:30', '18:00'),
+    ]);
     await expect(service.getMine('u1')).resolves.toEqual([
       { weekday: 1, startTime: '08:00', endTime: '12:00' },
       { weekday: 5, startTime: '14:30', endTime: '18:00' },
@@ -68,9 +82,15 @@ describe('AvailabilityService', () => {
 
   it('replaces all blocks in one transaction', async () => {
     const { service, prisma } = setup();
-    prisma.availabilitySchedule.findMany.mockResolvedValue([row(2, '09:00', '10:00')]);
-    const result = await service.replaceMine('u1', [{ weekday: 2, startTime: '09:00', endTime: '10:00' }]);
-    expect(prisma.availabilitySchedule.deleteMany).toHaveBeenCalledWith({ where: { professionalId: 'p1' } });
+    prisma.availabilitySchedule.findMany.mockResolvedValue([
+      row(2, '09:00', '10:00'),
+    ]);
+    const result = await service.replaceMine('u1', [
+      { weekday: 2, startTime: '09:00', endTime: '10:00' },
+    ]);
+    expect(prisma.availabilitySchedule.deleteMany).toHaveBeenCalledWith({
+      where: { professionalId: 'p1' },
+    });
     expect(prisma.availabilitySchedule.createMany).toHaveBeenCalledWith({
       data: [
         {
@@ -81,13 +101,19 @@ describe('AvailabilityService', () => {
         },
       ],
     });
-    expect(result).toEqual([{ weekday: 2, startTime: '09:00', endTime: '10:00' }]);
+    expect(result).toEqual([
+      { weekday: 2, startTime: '09:00', endTime: '10:00' },
+    ]);
   });
 
   it('requires a profile to set availability', async () => {
     const { service, profiles } = setup();
-    profiles.requireProfileId.mockRejectedValue(new AppError('PROFILE_REQUIRED'));
-    await expect(service.replaceMine('u1', [])).rejects.toMatchObject({ code: 'PROFILE_REQUIRED' });
+    profiles.requireProfileId.mockRejectedValue(
+      new AppError('PROFILE_REQUIRED'),
+    );
+    await expect(service.replaceMine('u1', [])).rejects.toMatchObject({
+      code: 'PROFILE_REQUIRED',
+    });
   });
 
   it('returns an empty list without profile', async () => {

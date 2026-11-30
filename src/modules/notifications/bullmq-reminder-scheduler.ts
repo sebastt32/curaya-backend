@@ -6,7 +6,10 @@ import {
   REMINDER_JOB_NAME,
   ReminderJobData,
 } from './queue.constants.js';
-import { ReminderScheduler, ScheduledReminder } from './reminder-scheduler.port.js';
+import {
+  ReminderScheduler,
+  ScheduledReminder,
+} from './reminder-scheduler.port.js';
 
 type ReminderQueue = Pick<Queue<ReminderJobData>, 'add' | 'getJob' | 'on'>;
 
@@ -14,7 +17,10 @@ const ENQUEUE_TIMEOUT_MS = 5_000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`Timed out after ${ms} ms`)), ms);
+    const timer = setTimeout(
+      () => reject(new Error(`Timed out after ${ms} ms`)),
+      ms,
+    );
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -39,12 +45,17 @@ export class BullMqReminderScheduler extends ReminderScheduler {
   ) {
     super();
     // An unhandled 'error' event would crash the process when Redis is unreachable.
-    queue.on('error', (error: Error) => this.logger.warn(`Redis queue error: ${error.message}`));
+    queue.on('error', (error: Error) =>
+      this.logger.warn(`Redis queue error: ${error.message}`),
+    );
   }
 
   async schedule(reminders: ScheduledReminder[]): Promise<void> {
     for (const reminder of reminders) {
-      const delay = Math.max(0, reminder.scheduledFor.getTime() - this.now().getTime());
+      const delay = Math.max(
+        0,
+        reminder.scheduledFor.getTime() - this.now().getTime(),
+      );
       await withTimeout(
         this.queue.add(
           REMINDER_JOB_NAME,
@@ -64,6 +75,9 @@ export class BullMqReminderScheduler extends ReminderScheduler {
   }
 
   async has(reminderId: string): Promise<boolean> {
-    return !!(await withTimeout(this.queue.getJob(reminderId), ENQUEUE_TIMEOUT_MS));
+    return !!(await withTimeout(
+      this.queue.getJob(reminderId),
+      ENQUEUE_TIMEOUT_MS,
+    ));
   }
 }

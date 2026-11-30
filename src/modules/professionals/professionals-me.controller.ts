@@ -1,7 +1,10 @@
 import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../auth/auth.types.js';
-import { ClientIp, CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  ClientIp,
+  CurrentUser,
+} from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { ProfessionalProfileService } from './professional-profile.service.js';
 import {

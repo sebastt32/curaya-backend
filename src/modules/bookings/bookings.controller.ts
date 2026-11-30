@@ -1,8 +1,19 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { uuidSchema } from '../../shared/http/schemas.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { ClientIp, CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import {
+  ClientIp,
+  CurrentUser,
+} from '../auth/decorators/current-user.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import {
@@ -24,8 +35,13 @@ export class BookingsController {
 
   @Public()
   @Get('professionals/:id/slots')
-  @ApiOperation({ summary: 'Free slots of a service on a date (Bogota), up to 60 days ahead' })
-  slots(@Param('id', { schema: uuidSchema }) id: string, @Query({ schema: slotsQuerySchema }) query: SlotsQuery) {
+  @ApiOperation({
+    summary: 'Free slots of a service on a date (Bogota), up to 60 days ahead',
+  })
+  slots(
+    @Param('id', { schema: uuidSchema }) id: string,
+    @Query({ schema: slotsQuerySchema }) query: SlotsQuery,
+  ) {
     return this.bookings.slots(id, query);
   }
 
@@ -45,21 +61,29 @@ export class BookingsController {
   @Roles('client', 'professional')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'My bookings (client) or my agenda (professional)' })
-  listMine(@CurrentUser() user: AuthUser, @Query({ schema: myBookingsQuerySchema }) query: MyBookingsQuery) {
+  listMine(
+    @CurrentUser() user: AuthUser,
+    @Query({ schema: myBookingsQuerySchema }) query: MyBookingsQuery,
+  ) {
     return this.bookings.listMine(user, query);
   }
 
   @Get('bookings/:id')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Booking detail (participants and admins)' })
-  get(@CurrentUser() user: AuthUser, @Param('id', { schema: uuidSchema }) id: string) {
+  get(
+    @CurrentUser() user: AuthUser,
+    @Param('id', { schema: uuidSchema }) id: string,
+  ) {
     return this.bookings.get(user, id);
   }
 
   @Patch('bookings/:id/status')
   @Roles('client', 'professional')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Change the booking status (allowed transitions only)' })
+  @ApiOperation({
+    summary: 'Change the booking status (allowed transitions only)',
+  })
   changeStatus(
     @CurrentUser() user: AuthUser,
     @Param('id', { schema: uuidSchema }) id: string,

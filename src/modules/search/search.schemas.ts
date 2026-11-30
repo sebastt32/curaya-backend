@@ -20,7 +20,12 @@ export const searchQuerySchema = paginationSchema.extend({
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
   verifiedOnly: queryBoolean.optional(),
-  sort: z.enum(['relevance', 'price_asc', 'price_desc', 'rating']).default('relevance'),
+  sort: z
+    .enum(['relevance', 'price_asc', 'price_desc', 'rating'])
+    .default('relevance'),
 });
 type ParsedSearchQuery = z.infer<typeof searchQuerySchema>;
-export type SearchQuery = Omit<ParsedSearchQuery, 'q' | 'city'> & { q?: string; city?: string };
+export type SearchQuery = Omit<ParsedSearchQuery, 'q' | 'city'> & {
+  q?: string;
+  city?: string;
+};

@@ -51,7 +51,9 @@ export class AuditService {
       });
     } catch (error) {
       // The audited operation already happened; report the gap loudly instead of failing it.
-      this.logger.error(`Audit write failed for ${entry.action}: ${String(error)}`);
+      this.logger.error(
+        `Audit write failed for ${entry.action}: ${String(error)}`,
+      );
     }
   }
 }

@@ -18,7 +18,10 @@ import { SupabaseStorage } from './supabase.storage.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => {
         const explicit = config.get('FILE_URL_SECRET', { infer: true });
-        const derived = createHmac('sha256', config.get('JWT_ACCESS_SECRET', { infer: true }))
+        const derived = createHmac(
+          'sha256',
+          config.get('JWT_ACCESS_SECRET', { infer: true }),
+        )
           .update('curaya-file-urls')
           .digest('hex');
         return new FileUrlSigner(explicit ?? derived);
@@ -27,7 +30,11 @@ import { SupabaseStorage } from './supabase.storage.js';
     {
       provide: FileStorage,
       inject: [ConfigService, FileUrlSigner, Clock],
-      useFactory: (config: ConfigService<Env, true>, signer: FileUrlSigner, clock: Clock) => {
+      useFactory: (
+        config: ConfigService<Env, true>,
+        signer: FileUrlSigner,
+        clock: Clock,
+      ) => {
         if (config.get('STORAGE_DRIVER', { infer: true }) === 'supabase') {
           return new SupabaseStorage(
             config.get('SUPABASE_URL', { infer: true })!,
@@ -38,7 +45,12 @@ import { SupabaseStorage } from './supabase.storage.js';
         const baseUrl =
           config.get('PUBLIC_BASE_URL', { infer: true }) ??
           `http://localhost:${config.get('PORT', { infer: true })}`;
-        return new LocalDiskStorage(config.get('STORAGE_LOCAL_DIR', { infer: true }), baseUrl, signer, clock);
+        return new LocalDiskStorage(
+          config.get('STORAGE_LOCAL_DIR', { infer: true }),
+          baseUrl,
+          signer,
+          clock,
+        );
       },
     },
   ],

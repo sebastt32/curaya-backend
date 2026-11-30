@@ -25,7 +25,13 @@ function setup() {
   };
   const audit = { record: vi.fn() };
   const clock = { now: () => new Date('2026-12-01T10:00:00Z') };
-  const service = new AuthService(prisma as any, hasher as any, tokens as any, audit as any, clock);
+  const service = new AuthService(
+    prisma as any,
+    hasher as any,
+    tokens as any,
+    audit as any,
+    clock,
+  );
   return { service, prisma, hasher, tokens, audit };
 }
 
@@ -82,13 +88,19 @@ describe('AuthService.register', () => {
       },
     });
     expect(audit.record).toHaveBeenCalledWith(
-      expect.objectContaining({ action: 'auth.register', userId: 'u1', ip: '10.0.0.1' }),
+      expect.objectContaining({
+        action: 'auth.register',
+        userId: 'u1',
+        ip: '10.0.0.1',
+      }),
     );
   });
 
   it('fails with EMAIL_TAKEN when the email already exists', async () => {
     const { service, prisma } = setup();
-    prisma.user.create.mockRejectedValue(Object.assign(new Error('unique'), { code: 'P2002' }));
+    prisma.user.create.mockRejectedValue(
+      Object.assign(new Error('unique'), { code: 'P2002' }),
+    );
     await expectCode(service.register(registerInput), 'EMAIL_TAKEN');
   });
 });
@@ -99,7 +111,10 @@ describe('AuthService.login', () => {
     prisma.user.findUnique.mockResolvedValue(user);
     hasher.verify.mockResolvedValue(true);
 
-    const result = await service.login({ email: 'ana@example.com', password: 'secreto123' });
+    const result = await service.login({
+      email: 'ana@example.com',
+      password: 'secreto123',
+    });
 
     expect(result.user.id).toBe('u1');
     expect(audit.record).toHaveBeenCalledWith(
@@ -111,7 +126,10 @@ describe('AuthService.login', () => {
     const { service, prisma, hasher, audit } = setup();
     prisma.user.findUnique.mockResolvedValue(null);
     hasher.verify.mockResolvedValue(false);
-    await expectCode(service.login({ email: 'x@y.co', password: 'secreto123' }), 'INVALID_CREDENTIALS');
+    await expectCode(
+      service.login({ email: 'x@y.co', password: 'secreto123' }),
+      'INVALID_CREDENTIALS',
+    );
     expect(audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'auth.login_failure', userId: null }),
     );
@@ -121,7 +139,10 @@ describe('AuthService.login', () => {
     const { service, prisma, hasher, audit } = setup();
     prisma.user.findUnique.mockResolvedValue(user);
     hasher.verify.mockResolvedValue(false);
-    await expectCode(service.login({ email: user.email, password: 'otra1234' }), 'INVALID_CREDENTIALS');
+    await expectCode(
+      service.login({ email: user.email, password: 'otra1234' }),
+      'INVALID_CREDENTIALS',
+    );
     expect(audit.record).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'auth.login_failure', userId: 'u1' }),
     );
@@ -131,7 +152,9 @@ describe('AuthService.login', () => {
     const { service, prisma, hasher } = setup();
     prisma.user.findUnique.mockResolvedValue({ ...user, isActive: false });
     hasher.verify.mockResolvedValue(true);
-    const error = (await service.login({ email: user.email, password: 'secreto123' }).catch((e) => e)) as AppError;
+    const error = (await service
+      .login({ email: user.email, password: 'secreto123' })
+      .catch((e) => e)) as AppError;
     expect(error.code).toBe('INVALID_CREDENTIALS');
     expect(error.message).toBe('Correo o contraseña incorrectos');
   });

@@ -7,5 +7,7 @@ export type WhatsAppTemplateMessage = {
 
 /** Sends WhatsApp template messages; returns the provider message id (null when not sent). */
 export abstract class WhatsAppSender {
-  abstract sendTemplate(message: WhatsAppTemplateMessage): Promise<string | null>;
+  abstract sendTemplate(
+    message: WhatsAppTemplateMessage,
+  ): Promise<string | null>;
 }

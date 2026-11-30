@@ -34,7 +34,11 @@ function setup() {
     forProfessional: vi.fn().mockResolvedValue({ average: 4.5, count: 2 }),
     forProfessionals: vi.fn(),
   };
-  return { service: new SearchService(prisma as any, ratings as any), prisma, ratings };
+  return {
+    service: new SearchService(prisma as any, ratings as any),
+    prisma,
+    ratings,
+  };
 }
 
 describe('SearchService.search', () => {
@@ -46,9 +50,16 @@ describe('SearchService.search', () => {
         { id: 's1', rating_avg: null, rating_count: 0 },
       ])
       .mockResolvedValueOnce([{ total: 7 }]);
-    prisma.service.findMany.mockResolvedValue([serviceRow('s1'), serviceRow('s2')]);
+    prisma.service.findMany.mockResolvedValue([
+      serviceRow('s1'),
+      serviceRow('s2'),
+    ]);
 
-    const page = await service.search({ page: 1, pageSize: 2, sort: 'relevance' });
+    const page = await service.search({
+      page: 1,
+      pageSize: 2,
+      sort: 'relevance',
+    });
 
     expect(page.total).toBe(7);
     expect(page.items.map((i) => i.id)).toEqual(['s2', 's1']);
@@ -73,13 +84,20 @@ describe('SearchService.search', () => {
       },
     });
     expect(page.items[0]).not.toHaveProperty('categoryId');
-    expect(page.items[1].professional.rating).toEqual({ average: null, count: 0 });
+    expect(page.items[1].professional.rating).toEqual({
+      average: null,
+      count: 0,
+    });
   });
 
   it('skips the detail query when nothing matches', async () => {
     const { service, prisma } = setup();
-    prisma.$queryRaw.mockResolvedValueOnce([]).mockResolvedValueOnce([{ total: 0 }]);
-    await expect(service.search({ page: 1, pageSize: 20, sort: 'relevance' })).resolves.toEqual({
+    prisma.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ total: 0 }]);
+    await expect(
+      service.search({ page: 1, pageSize: 20, sort: 'relevance' }),
+    ).resolves.toEqual({
       items: [],
       total: 0,
       page: 1,
@@ -96,7 +114,13 @@ describe('SearchService detail views', () => {
     const error = (await service.getService('s1').catch((e) => e)) as AppError;
     expect(error.code).toBe('NOT_FOUND');
     expect(prisma.service.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 's1', isActive: true, professional: { user: { isActive: true } } } }),
+      expect.objectContaining({
+        where: {
+          id: 's1',
+          isActive: true,
+          professional: { user: { isActive: true } },
+        },
+      }),
     );
   });
 
@@ -105,7 +129,17 @@ describe('SearchService detail views', () => {
     prisma.professional.findFirst.mockResolvedValue({
       ...professional,
       credentials: [
-        { id: 'c1', type: 'degree', title: 'T', institution: 'I', issuedYear: 2010, status: 'approved', filePath: 'secret/path.pdf', rejectionReason: null, createdAt: new Date() },
+        {
+          id: 'c1',
+          type: 'degree',
+          title: 'T',
+          institution: 'I',
+          issuedYear: 2010,
+          status: 'approved',
+          filePath: 'secret/path.pdf',
+          rejectionReason: null,
+          createdAt: new Date(),
+        },
       ],
       services: [serviceRow('s1')],
     });
@@ -116,7 +150,9 @@ describe('SearchService detail views', () => {
       expect.objectContaining({
         where: { id: 'p1', user: { isActive: true } },
         include: expect.objectContaining({
-          credentials: expect.objectContaining({ where: { status: 'approved' } }),
+          credentials: expect.objectContaining({
+            where: { status: 'approved' },
+          }),
           services: expect.objectContaining({ where: { isActive: true } }),
         }),
       }),
@@ -126,7 +162,15 @@ describe('SearchService detail views', () => {
       bio: 'Bio',
       licenseNumber: 'RM-1',
       rating: { average: 4.5, count: 2 },
-      credentials: [{ id: 'c1', type: 'degree', title: 'T', institution: 'I', issuedYear: 2010 }],
+      credentials: [
+        {
+          id: 'c1',
+          type: 'degree',
+          title: 'T',
+          institution: 'I',
+          issuedYear: 2010,
+        },
+      ],
       services: [expect.objectContaining({ id: 's1', categoryId: 1 })],
     });
     expect(JSON.stringify(result)).not.toContain('secret/path.pdf');
@@ -136,6 +180,8 @@ describe('SearchService detail views', () => {
   it('answers NOT_FOUND for an unknown professional', async () => {
     const { service, prisma } = setup();
     prisma.professional.findFirst.mockResolvedValue(null);
-    await expect(service.getProfessional('nope')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(service.getProfessional('nope')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
   });
 });

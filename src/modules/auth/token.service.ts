@@ -4,7 +4,11 @@ import { JwtService } from '@nestjs/jwt';
 import type { Env } from '../../config/env.js';
 import type { UserRole } from '../../generated/prisma/enums.js';
 import { AppError } from '../../shared/errors/app-error.js';
-import type { AccessTokenPayload, AuthUser, RefreshTokenPayload } from './auth.types.js';
+import type {
+  AccessTokenPayload,
+  AuthUser,
+  RefreshTokenPayload,
+} from './auth.types.js';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
@@ -26,7 +30,11 @@ export class TokenService {
   }
 
   async issue(user: { id: string; role: UserRole }): Promise<TokenPair> {
-    const access: AccessTokenPayload = { sub: user.id, role: user.role, typ: 'access' };
+    const access: AccessTokenPayload = {
+      sub: user.id,
+      role: user.role,
+      typ: 'access',
+    };
     const refresh: RefreshTokenPayload = { sub: user.id, typ: 'refresh' };
     const [accessToken, refreshToken] = await Promise.all([
       this.jwt.signAsync(access, {
@@ -46,7 +54,10 @@ export class TokenService {
   }
 
   async verifyAccessToken(token: string): Promise<AuthUser> {
-    const payload = await this.verify<AccessTokenPayload>(token, this.accessSecret);
+    const payload = await this.verify<AccessTokenPayload>(
+      token,
+      this.accessSecret,
+    );
     if (payload.typ !== 'access' || !payload.sub || !payload.role) {
       throw new AppError('UNAUTHORIZED');
     }
@@ -54,14 +65,24 @@ export class TokenService {
   }
 
   async verifyRefreshToken(token: string): Promise<string> {
-    const payload = await this.verify<RefreshTokenPayload>(token, this.refreshSecret);
-    if (payload.typ !== 'refresh' || !payload.sub) throw new AppError('UNAUTHORIZED');
+    const payload = await this.verify<RefreshTokenPayload>(
+      token,
+      this.refreshSecret,
+    );
+    if (payload.typ !== 'refresh' || !payload.sub)
+      throw new AppError('UNAUTHORIZED');
     return payload.sub;
   }
 
-  private async verify<T extends object>(token: string, secret: string): Promise<T> {
+  private async verify<T extends object>(
+    token: string,
+    secret: string,
+  ): Promise<T> {
     try {
-      return await this.jwt.verifyAsync<T>(token, { secret, algorithms: ['HS256'] });
+      return await this.jwt.verifyAsync<T>(token, {
+        secret,
+        algorithms: ['HS256'],
+      });
     } catch {
       throw new AppError('UNAUTHORIZED', 'Tu sesión expiró o no es válida');
     }

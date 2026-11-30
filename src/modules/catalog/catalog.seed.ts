@@ -31,7 +31,11 @@ type SeedPrisma = Pick<PrismaClient, 'specialty' | 'serviceCategory' | 'user'>;
 /** Idempotent: upserts specialties by name and categories by slug. */
 export async function seedCatalog(prisma: SeedPrisma): Promise<void> {
   for (const name of SPECIALTIES) {
-    await prisma.specialty.upsert({ where: { name }, update: {}, create: { name } });
+    await prisma.specialty.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
   }
   for (const category of CATEGORIES) {
     await prisma.serviceCategory.upsert({
@@ -57,7 +61,9 @@ export async function seedAdmin(
 ): Promise<AdminSeedResult> {
   if (!email || !password) return 'skipped';
   const normalized = email.trim().toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email: normalized } });
+  const existing = await prisma.user.findUnique({
+    where: { email: normalized },
+  });
   if (existing) {
     await prisma.user.update({
       where: { id: existing.id },

@@ -3,7 +3,9 @@ import { z } from 'zod';
 const optionalString = z
   .string()
   .optional()
-  .transform((value) => (value && value.trim() !== '' ? value.trim() : undefined));
+  .transform((value) =>
+    value && value.trim() !== '' ? value.trim() : undefined,
+  );
 
 const envSchema = z
   .object({

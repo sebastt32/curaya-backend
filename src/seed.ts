@@ -11,10 +11,16 @@ async function main(): Promise<void> {
   if (adminPassword && adminPassword.length < 12) {
     throw new Error('ADMIN_PASSWORD must have at least 12 characters');
   }
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  const prisma = new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+  });
   try {
     await seedCatalog(prisma);
-    const admin = await seedAdmin(prisma, process.env.ADMIN_EMAIL, adminPassword);
+    const admin = await seedAdmin(
+      prisma,
+      process.env.ADMIN_EMAIL,
+      adminPassword,
+    );
     console.log(`Seed done: catalog upserted, admin ${admin}.`);
   } finally {
     await prisma.$disconnect();

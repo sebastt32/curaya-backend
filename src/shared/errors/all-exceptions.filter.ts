@@ -8,7 +8,11 @@ import {
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AppError, ErrorBody, ErrorCode } from './app-error.js';
-import { isExclusionViolation, isRecordNotFound, isUniqueViolation } from './db-errors.js';
+import {
+  isExclusionViolation,
+  isRecordNotFound,
+  isUniqueViolation,
+} from './db-errors.js';
 
 const UNIQUE_CODE_BY_MODEL: Record<string, ErrorCode> = {
   User: 'EMAIL_TAKEN',
@@ -27,10 +31,13 @@ const CODE_BY_STATUS: Record<number, ErrorCode> = {
 /** Translates any thrown value into the contract error shape. */
 export function toErrorBody(exception: unknown): ErrorBody {
   if (exception instanceof AppError) return exception.toBody();
-  if (exception instanceof ThrottlerException) return new AppError('RATE_LIMITED').toBody();
-  if (isExclusionViolation(exception)) return new AppError('SLOT_TAKEN').toBody();
+  if (exception instanceof ThrottlerException)
+    return new AppError('RATE_LIMITED').toBody();
+  if (isExclusionViolation(exception))
+    return new AppError('SLOT_TAKEN').toBody();
   if (isUniqueViolation(exception)) {
-    const model = (exception as { meta?: { modelName?: string } }).meta?.modelName;
+    const model = (exception as { meta?: { modelName?: string } }).meta
+      ?.modelName;
     const code = model ? UNIQUE_CODE_BY_MODEL[model] : undefined;
     if (code) return new AppError(code).toBody();
   }
@@ -45,16 +52,28 @@ export function toErrorBody(exception: unknown): ErrorBody {
       return { ...base, statusCode: status };
     }
     if (status >= 400 && status < 500) {
-      return { statusCode: status, code: 'VALIDATION_ERROR', message: 'Solicitud no válida' };
+      return {
+        statusCode: status,
+        code: 'VALIDATION_ERROR',
+        message: 'Solicitud no válida',
+      };
     }
     if (status === 503) {
-      return { statusCode: 503, code: 'INTERNAL_ERROR', message: 'Servicio no disponible temporalmente' };
+      return {
+        statusCode: 503,
+        code: 'INTERNAL_ERROR',
+        message: 'Servicio no disponible temporalmente',
+      };
     }
   }
   // Body-parser and other middleware errors carry a 4xx `status`.
   const status = (exception as { status?: unknown } | null)?.status;
   if (typeof status === 'number' && status >= 400 && status < 500) {
-    return { statusCode: status, code: 'VALIDATION_ERROR', message: 'Solicitud no válida' };
+    return {
+      statusCode: status,
+      code: 'VALIDATION_ERROR',
+      message: 'Solicitud no válida',
+    };
   }
   return new AppError('INTERNAL_ERROR').toBody();
 }
@@ -68,7 +87,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
     if (body.statusCode >= 500 && body.statusCode !== 503) {
       // Logged server-side only; the client never sees internals.
       this.logger.error(
-        exception instanceof Error ? (exception.stack ?? exception.message) : String(exception),
+        exception instanceof Error
+          ? (exception.stack ?? exception.message)
+          : String(exception),
       );
     }
     if (host.getType() !== 'http') throw exception;

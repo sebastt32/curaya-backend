@@ -38,7 +38,10 @@ type ListItemRecord = {
   professional: Parameters<typeof toSummaryDto>[0];
 };
 
-export function toListItemDto(s: ListItemRecord, rating: RatingDto): ServiceListItemDto {
+export function toListItemDto(
+  s: ListItemRecord,
+  rating: RatingDto,
+): ServiceListItemDto {
   return {
     id: s.id,
     title: s.title,
@@ -47,7 +50,11 @@ export function toListItemDto(s: ListItemRecord, rating: RatingDto): ServiceList
     durationMin: s.durationMin,
     modality: s.modality,
     isActive: s.isActive,
-    category: { id: s.category.id, name: s.category.name, slug: s.category.slug },
+    category: {
+      id: s.category.id,
+      name: s.category.name,
+      slug: s.category.slug,
+    },
     professional: toSummaryDto(s.professional, rating),
   };
 }

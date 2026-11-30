@@ -1,8 +1,15 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
 import type { Job } from 'bullmq';
-import { REMINDER_JOB_ATTEMPTS, REMINDERS_QUEUE, ReminderJobData } from './queue.constants.js';
-import { DeliveryResult, ReminderDeliveryService } from './reminder-delivery.service.js';
+import {
+  REMINDER_JOB_ATTEMPTS,
+  REMINDERS_QUEUE,
+  ReminderJobData,
+} from './queue.constants.js';
+import {
+  DeliveryResult,
+  ReminderDeliveryService,
+} from './reminder-delivery.service.js';
 
 /** BullMQ consumer (worker process only). */
 @Processor(REMINDERS_QUEUE)
