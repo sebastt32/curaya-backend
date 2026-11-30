@@ -172,3 +172,35 @@ Pediatría, Ginecología, Dermatología, Terapia respiratoria.
 Categories: Consulta general (consulta-general), Procedimientos de enfermería (enfermeria),
 Terapia física (terapia-fisica), Salud mental (salud-mental), Nutrición (nutricion),
 Salud oral (salud-oral), Toma de muestras (toma-de-muestras), Cuidado del adulto mayor (adulto-mayor).
+
+## Backend clarifications (interpretations implemented by curaya-backend)
+
+These points are not spelled out above; the backend implements the most conservative reading.
+
+- `GET` lists of the professional's own data (`/professionals/me/credentials`, `/professionals/me/services`,
+  `/professionals/me/availability`) return `[]` when the profile does not exist yet; mutations answer
+  `PROFILE_REQUIRED`. `GET /bookings/me` for a professional without profile returns an empty page.
+- `PATCH`/`DELETE` on a service or credential that is not the caller's answer `NOT_FOUND` (no existence leak).
+- An unknown `specialtyId` / `categoryId` answers `VALIDATION_ERROR` with `details.fields.<field>`.
+- Malformed ids in the path (not UUID) answer `VALIDATION_ERROR` (`details.fields.id`).
+- `PATCH /me`: `phoneWhatsapp: null` clears the phone; omitting it leaves it unchanged.
+- `issuedYear` must be between 1950 and the current year.
+- `GET /professionals/:id/slots` returns `[]` for past dates and dates beyond 60 days (Bogota calendar);
+  `POST /bookings` answers `SLOT_UNAVAILABLE` for them. A `startAt` that overlaps another booking but is
+  otherwise a valid slot answers `SLOT_TAKEN`.
+- `POST /bookings` with an inactive or unknown service answers `NOT_FOUND`; `address` is required for
+  `home_visit` (`VALIDATION_ERROR` on `address`) and stored as given for other modalities.
+- `scheduled → confirmed` (professional) has no time restriction. `completed|no_show` are allowed from
+  `startAt` on (`now >= startAt`); cancellations strictly before `startAt`. Cancelling marks pending
+  reminders `skipped`. Admins can read any booking but cannot change its status (`FORBIDDEN`).
+- `PATCH /bookings/:id/status` `comment` is limited to 255 characters (DB column).
+- `POST /bookings/:id/review`: unknown booking `NOT_FOUND`; booking of another client `FORBIDDEN`;
+  an already reviewed booking answers `ALREADY_REVIEWED` before checking its status.
+- `PATCH /admin/credentials/:id` may re-review an already reviewed credential; `rejectionReason` is
+  cleared on approval.
+- Uploads larger than 5 MB are rejected by the multipart parser and also answer `FILE_INVALID` (400).
+- Refresh tokens are stateless JWTs: refreshing returns a new pair, but a previous refresh token stays
+  valid until it expires (no server-side revocation list in the MVP).
+- Reminder pushes and WhatsApp templates are sent only to the client of the booking. The WhatsApp
+  template receives 4 body parameters: client first name, service title, professional full name and the
+  Bogota date-time (e.g. "lunes 7 de diciembre, 8:00 a. m.").
